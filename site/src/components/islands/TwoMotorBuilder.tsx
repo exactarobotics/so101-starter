@@ -157,7 +157,7 @@ export default function TwoMotorBuilder() {
         <MotorCard k="b" label="B" />
       </div>
       <div className="grid items-stretch gap-5 md:grid-cols-2">
-        <div className="flex flex-col items-center gap-3 rounded-[18px] border border-line-2 bg-[#FBFDFB] px-6 py-5.5">
+        <div className="flex flex-col items-center gap-3 toy-card rounded-[18px] border border-line-2 bg-[#FBFDFB] px-6 py-5.5">
           <h3 className="self-start font-display text-[19px] font-bold">Preview · side view</h3>
           <ArmSketch angA={angA} dirA={v.direction_a as Dir} angB={angB} dirB={v.direction_b as Dir} />
           <p className="text-[13px] text-muted">A simple drawing: joint A at the shoulder, joint B at the elbow.</p>

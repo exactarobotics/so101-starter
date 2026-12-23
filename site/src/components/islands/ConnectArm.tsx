@@ -55,7 +55,7 @@ function Row({ role, label, hint }: { role: Role; label: string; hint: string })
           type="button"
           disabled={busy}
           onClick={() => usb.pick(role)}
-          className="flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(35,122,63,0.25)] hover:bg-brand-dark disabled:opacity-60"
+          className="toy-btn flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-[15px] font-semibold text-white shadow-[0_4px_14px_rgba(35,122,63,0.25)] hover:bg-brand-dark disabled:opacity-60"
         >
           {USB}
           {s.status === 'error' ? 'Try again' : `Connect ${label.toLowerCase()}`}
@@ -78,7 +78,7 @@ export default function ConnectArm({ leader = false }: { leader?: boolean }) {
     );
   }
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-soft px-4.5 py-4">
+    <div className="toy-card flex flex-col gap-3 rounded-2xl border border-line bg-soft px-4.5 py-4">
       <div className="flex items-center gap-2.5 text-brand-dark">
         {USB}
         <h2 className="font-display text-[17px] font-bold text-ink">Connect your arm with USB</h2>

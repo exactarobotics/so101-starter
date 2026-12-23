@@ -21,7 +21,7 @@ export default function PosesPanel({ needed = [] }: { needed?: string[] }) {
     return !!l && (v < l[0] + MARGIN - 1 || v > l[1] - MARGIN + 1);
   };
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-4.5 py-4">
+    <div className="toy-soft flex flex-col gap-3 rounded-2xl border border-line bg-white px-4.5 py-4">
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="font-display text-[17px] font-bold">This arm’s saved poses</h3>
         <span className="text-[13px] text-muted">kept in this browser, for this arm</span>

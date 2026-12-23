@@ -1,0 +1,32 @@
+---
+// The row of round stops at the top of the task pages: one per task, coloured by level.
+import { TASKS, LEVELS } from '../data/tasks';
+import { href } from '../data/site';
+interface Props { current?: number }
+const { current } = Astro.props;
+const shade = { 1: '#5cae72', 2: '#237a3f', 3: '#175c2e' } as const;
+const icon: Record<string, string> = {
+  'rotate-one-motor': '🔄', 'two-motors': '🤝', 'read-the-angle': '📏', 'slow-medium-fast': '🐇', gripper: '🤏', 'home-pose': '🏠',
+  'wave-hello': '👋', 'nod-and-shake': '🙂', 'reach-up-down': '↕️', 'save-a-pose': '📌', 'robot-dance': '💃', 'draw-a-square': '🟩',
+  'pick-and-place': '📦', 'feel-the-load': '🏋️', 'copy-me': '👯', waypoints: '🗺️',
+};
+---
+<nav aria-label="Task map" class="toy-card flex items-center gap-4 px-4 py-3">
+  <strong class="hidden shrink-0 font-display text-[15px] leading-tight sm:block">Task map<span class="block text-[12px] font-medium text-muted">{TASKS.length} stops</span></strong>
+  <ol class="flex gap-2 overflow-x-auto px-1.5 pt-2 pb-2">
+    {TASKS.map((t) => (
+      <li class="shrink-0">
+        <a href={href(`/tasks/${t.slug}/`)} class="map-node flex w-[66px] flex-col items-center gap-1.5 text-center no-underline" style={`--c:${shade[t.level]}`} aria-current={t.n === current ? 'page' : undefined} title={`Task ${t.n}: ${t.title} (${LEVELS[t.level].name})`}>
+          <span class="dot flex items-center justify-center rounded-full bg-white text-[22px]" aria-hidden="true">{icon[t.slug] ?? t.n}</span>
+          <span class="text-[11.5px] font-bold text-ink">Task {t.n}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<script>
+  // Bring the current stop into view without moving the page.
+  const on = document.querySelector<HTMLElement>('.map-node[aria-current="page"]');
+  const row = on?.closest('ol');
+  if (on && row) row.scrollLeft = on.offsetLeft - row.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2;
+</script>

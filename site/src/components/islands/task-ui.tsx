@@ -8,7 +8,7 @@ export const SPEEDS = { slow: 30, medium: 60, fast: 120 } as const; // same as s
 
 export function Panel({ n, title, children, accent, className = '' }: { n?: ReactNode; title: ReactNode; children: ReactNode; accent?: string; className?: string }) {
   return (
-    <div className={`flex flex-col gap-3.5 rounded-[18px] border border-line-2 bg-white px-6 py-5.5 ${className}`} style={accent ? { borderTop: `5px solid ${accent}` } : undefined}>
+    <div className={`toy-soft flex flex-col gap-3.5 rounded-[18px] border border-line-2 bg-white px-6 py-5.5 ${className}`} style={accent ? { borderTop: `5px solid ${accent}` } : undefined}>
       <h3 className="flex items-center gap-2.5 font-display text-[19px] font-bold">
         {n !== undefined && (
           <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-sans text-sm font-bold text-white" style={{ background: accent ?? '#237A3F' }}>

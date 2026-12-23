@@ -159,7 +159,7 @@ export default function RotateBuilder() {
           </Panel>
         </div>
 
-        <div className="flex flex-col items-center gap-4 rounded-[18px] border border-line-2 bg-[#FBFDFB] px-6 py-5.5 lg:sticky lg:top-24">
+        <div className="flex flex-col items-center gap-4 toy-card rounded-[18px] border border-line-2 bg-[#FBFDFB] px-6 py-5.5 lg:sticky lg:top-24">
           <h3 className="self-start font-display text-[19px] font-bold">Preview</h3>
           <Dial now={now} goal={goal} lo={lo} hi={hi} cw={direction === 'clockwise'} known={p.known} motor={motor} />
           <div className="flex flex-wrap justify-center gap-4 text-[13px] text-muted">

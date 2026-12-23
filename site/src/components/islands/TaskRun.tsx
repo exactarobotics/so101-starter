@@ -131,7 +131,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
   const status = { idle: '', running: 'Running…', done: 'Finished ✓', failed: 'Didn’t finish: read the lines above', stopped: 'Stopped: the arm holds still' }[phase];
 
   return (
-    <div className="overflow-hidden rounded-[16px] border border-line-2 bg-white">
+    <div className="toy-card task-run overflow-hidden rounded-[16px] border border-line-2 bg-white">
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
         <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
           <span className="text-[13px] font-semibold uppercase tracking-wide text-muted">{title}</span>
@@ -145,7 +145,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
           </div>
         </div>
         {running ? (
-          <button type="button" onClick={() => session.current?.stop()} className="flex items-center gap-2 rounded-full bg-[#C9413A] px-6 py-3 text-[15px] font-bold text-white hover:bg-[#B1352F]">
+          <button type="button" onClick={() => session.current?.stop()} className="toy-btn red flex items-center gap-2 rounded-full bg-[#C9413A] px-6 py-3 text-[15px] font-bold text-white hover:bg-[#B1352F]">
             <StopIcon /> Stop
           </button>
         ) : (
@@ -154,7 +154,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
             onClick={run}
             disabled={!!blocked}
             title={blocked || undefined}
-            className="flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(35,122,63,0.25)] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="toy-btn flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-[15px] font-bold text-white shadow-[0_4px_14px_rgba(35,122,63,0.25)] hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
           >
             <PlayIcon /> Run on arm
           </button>
@@ -165,7 +165,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
       {ask && (
         <div className="flex flex-wrap items-center gap-3 border-t border-line-2 bg-[#FFF8E6] px-5 py-3">
           <span className="text-[14.5px] font-semibold text-[#6B4E00]">The arm is waiting for you:</span>
-          <button type="button" onClick={() => session.current?.input('\r')} className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-bold text-white hover:bg-black">
+          <button type="button" onClick={() => session.current?.input('\r')} className="toy-btn ink rounded-full bg-ink px-5 py-2.5 text-[15px] font-bold text-white hover:bg-black">
             {ask}
           </button>
         </div>

@@ -1,0 +1,9 @@
+---
+interface Link { href: string; label: string }
+interface Props { prev?: Link; next?: Link }
+const { prev, next } = Astro.props;
+---
+<nav aria-label="Previous and next step" class="mx-auto flex max-w-[1200px] flex-wrap justify-between gap-3 px-5 pt-4 md:px-8">
+  {prev ? <a href={prev.href} class="rounded-full border border-line px-5 py-3 font-semibold no-underline hover:border-brand">{prev.label}</a> : <span />}
+  {next && <a href={next.href} class="rounded-full bg-brand px-5 py-3 font-semibold text-white no-underline hover:bg-brand-dark hover:text-white">{next.label}</a>}
+</nav>

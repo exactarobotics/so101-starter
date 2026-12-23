@@ -1,0 +1,88 @@
+---
+layout: ../layouts/GuideLayout.astro
+title: Motor ID setup
+heading: Give every motor its own number
+active: ids
+badge: Step 3 of 5 · Easy task
+intro: "All six motors in an arm share one cable, like houses on one street. Each needs its own house number, an <strong>ID</strong>, so LeRobot knows which joint it is moving. New motors all leave the factory with the same number, so we set them one at a time."
+video: { name: "03-motor-ids/00-why-motors-need-ids", label: "Why motors need IDs", caption: "An animation of six motors on one cable, each getting its own number from 1 to 6." }
+prev: { href: "/find-port/", label: "← Find the USB port" }
+next: { href: "/assembly/", label: "Next: Assembly →" }
+---
+import Step from '../components/Step.astro';
+import Callout from '../components/Callout.astro';
+import Row from '../components/Row.astro';
+import CommandBlock from '../components/islands/CommandBlock';
+
+<section class="flex flex-col gap-4 border-b border-line-2 pb-8">
+  <h2 class="text-[26px] font-bold">The six motors and their numbers</h2>
+  <p class="text-base leading-relaxed text-muted-2">Do this <strong>before</strong> assembly, while the motors are loose. Stick a small label on each motor with its number.</p>
+  <div class="overflow-x-auto rounded-2xl border border-line-2">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Name in LeRobot</th><th>Which joint, in plain words</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><code>shoulder_pan</code></td><td>Base: turns the whole arm left and right</td></tr>
+        <tr><td><strong>2</strong></td><td><code>shoulder_lift</code></td><td>Shoulder: lifts the arm up and down</td></tr>
+        <tr><td><strong>3</strong></td><td><code>elbow_flex</code></td><td>Elbow: bends the middle of the arm</td></tr>
+        <tr><td><strong>4</strong></td><td><code>wrist_flex</code></td><td>Wrist: tilts the hand up and down</td></tr>
+        <tr><td><strong>5</strong></td><td><code>wrist_roll</code></td><td>Wrist: twists the hand</td></tr>
+        <tr><td><strong>6</strong></td><td><code>gripper</code></td><td>Hand: opens and closes the jaw</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<Step n={1} title="Start the setup for the follower arm" video={{ name: "03-motor-ids/01-start-motor-setup", label: "Starting motor setup", scenes: ["The command is typed with the follower port", "LeRobot connects to the board", "It asks for the first motor: gripper"] }}>
+
+Use the follower port you saved in step 2 (press the pen to change it):
+
+<CommandBlock client:visible command="setup-follower" />
+
+</Step>
+
+<Step n={2} title="Plug in one motor at a time" video={{ name: "03-motor-ids/02-one-motor-at-a-time", label: "One motor at a time", scenes: ["Only the gripper motor is plugged in", "Enter is pressed and the number 6 is stamped on it", "The next motor gets 5, and so on down to 1"] }}>
+
+The program asks for each motor by name, starting with the gripper. Connect **only that motor** to the board, press **Enter**, and it saves the number. Then unplug it and connect the next one.
+
+<pre class="m-0 rounded-[14px] border border-code-line bg-code px-4 py-3 font-mono text-sm leading-[1.75] whitespace-pre-wrap">Connect the controller board to the 'gripper' motor only and press enter.
+'gripper' motor id set to 6
+Connect the controller board to the 'wrist_roll' motor only and press enter.</pre>
+
+<p class="note">Order: gripper (6) → wrist_roll (5) → wrist_flex (4) → elbow_flex (3) → shoulder_lift (2) → shoulder_pan (1).</p>
+
+</Step>
+
+<Step n={3} title="Do the same for the leader arm" video={{ name: "03-motor-ids/03-setting-up-the-leader", label: "Setting up the leader", scenes: ["The leader board connects", "Each motor's gear label is checked", "The same 6 → 1 numbering repeats"] }}>
+
+Connect the leader's board and run this with the leader port:
+
+<CommandBlock client:visible command="setup-leader" />
+
+</Step>
+
+<section id="gears" class="flex flex-col gap-4 rounded-2xl border border-line bg-soft p-6">
+  <h2 class="text-[22px] font-bold">Leader arm: use the right gear for each joint</h2>
+  <p class="text-base leading-relaxed text-muted-2">The leader's motors have different gears so they are easy to move by hand. Check the label on each motor before you set its ID. Every follower motor uses the <strong>1/345</strong> gear.</p>
+  <div class="overflow-x-auto rounded-xl border border-line-2 bg-white">
+    <table class="data-table">
+      <thead><tr><th>Leader joint</th><th>ID</th><th>Gear ratio</th></tr></thead>
+      <tbody>
+        <tr><td>Base / shoulder pan</td><td>1</td><td>1 / 191</td></tr>
+        <tr><td>Shoulder lift</td><td>2</td><td>1 / 345</td></tr>
+        <tr><td>Elbow flex</td><td>3</td><td>1 / 191</td></tr>
+        <tr><td>Wrist flex</td><td>4</td><td>1 / 147</td></tr>
+        <tr><td>Wrist roll</td><td>5</td><td>1 / 147</td></tr>
+        <tr><td>Gripper (trigger)</td><td>6</td><td>1 / 147</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<Row>
+<Callout title="Something went wrong?" tone="warn">
+
+- **No motor found:** check the power supply is on and the cable clicks fully into the motor.
+- **More than one motor found:** unplug the others. Only one motor may be connected at a time.
+
+</Callout>
+</Row>

@@ -1,0 +1,50 @@
+---
+// Video with the design's green cover and play button. The real <video> only
+// loads when pressed (preload="none"), so pages stay fast.
+import { media } from '../data/site';
+interface Props { name: string; label: string; caption?: string; size?: 'lg' | 'sm'; badge?: string }
+const { name, label, caption, size = 'lg', badge = size === 'lg' ? 'Animated video' : 'Animated explainer' } = Astro.props;
+const { src, poster } = media(name);
+const big = size === 'lg';
+---
+<figure class:list={['m-0 overflow-hidden border border-line bg-white', big ? 'rounded-[20px]' : 'rounded-2xl']} data-video>
+  <div class="relative aspect-video overflow-hidden bg-mint">
+    <video class="absolute inset-0 h-full w-full object-cover" src={src} poster={poster} preload="none" playsinline aria-label={label}></video>
+    <button
+      type="button"
+      data-play
+      class="absolute inset-0 flex cursor-pointer items-center justify-center border-0 bg-mint/35 p-0 transition hover:bg-mint/10"
+      aria-label={`Play video: ${label}`}
+    >
+      <span class:list={['absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-brand-dark', big ? 'text-[13px]' : 'text-xs']}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#237A3F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/></svg>
+        {badge}
+      </span>
+      <span class:list={['flex items-center justify-center rounded-full bg-white shadow-[0_8px_28px_rgba(35,122,63,0.22)]', big ? 'h-[84px] w-[84px]' : 'h-16 w-16']}>
+        <svg width={big ? 30 : 24} height={big ? 30 : 24} viewBox="0 0 24 24" fill="#237A3F" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+    </button>
+  </div>
+  {(big || caption) && (
+    <figcaption class="flex flex-col gap-0.5 px-4.5 py-3.5">
+      <span class="text-base font-semibold">{label}</span>
+      {caption && <span class="text-sm leading-normal text-muted">{caption}</span>}
+    </figcaption>
+  )}
+  <slot />
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    const btn = fig.querySelector<HTMLButtonElement>('[data-play]');
+    const video = fig.querySelector('video');
+    if (!btn || !video || btn.dataset.bound) continue;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      btn.remove();
+      video.controls = true;
+      video.play().catch(() => {});
+      video.focus();
+    });
+  }
+</script>

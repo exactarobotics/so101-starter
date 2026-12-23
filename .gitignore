@@ -1,0 +1,13 @@
+# Installed packages and build output
+node_modules/
+dist/
+.astro/
+__pycache__/
+*.pyc
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+# Editor and OS files
+.DS_Store
+Thumbs.db

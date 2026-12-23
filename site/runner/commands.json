@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "variables": {
+    "follower_port": {
+      "label": "Follower port",
+      "default": "/dev/ttyACM0",
+      "pattern": "^(/dev/[A-Za-z0-9._-]{1,64}|COM[0-9]{1,3})$",
+      "help": "From step 2, e.g. /dev/ttyACM0 (Linux), /dev/tty.usbmodem585A0076841 (macOS) or COM3 (Windows)",
+      "default_windows": "COM3"
+    },
+    "leader_port": {
+      "label": "Leader port",
+      "default": "/dev/ttyACM1",
+      "pattern": "^(/dev/[A-Za-z0-9._-]{1,64}|COM[0-9]{1,3})$",
+      "help": "From step 2, the port of the leader arm's board",
+      "default_windows": "COM4"
+    },
+    "follower_id": {
+      "label": "Follower arm name",
+      "default": "my_awesome_follower_arm",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "help": "Letters, numbers, - and _ only. Use the same name every time."
+    },
+    "leader_id": {
+      "label": "Leader arm name",
+      "default": "my_awesome_leader_arm",
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "help": "Letters, numbers, - and _ only. Use the same name every time."
+    },
+    "motor": {
+      "label": "Motor",
+      "default": "shoulder_pan",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names, e.g. shoulder_pan."
+    },
+    "motor_a": {
+      "label": "Motor A",
+      "default": "shoulder_lift",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names."
+    },
+    "motor_b": {
+      "label": "Motor B",
+      "default": "elbow_flex",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names, different from motor A."
+    },
+    "angle": {
+      "label": "Angle",
+      "default": "45",
+      "pattern": "^(180|1[0-7][0-9]|[1-9][0-9]?)$",
+      "help": "A whole number of degrees from 1 to 180."
+    },
+    "angle_a": {
+      "label": "Angle A",
+      "default": "30",
+      "pattern": "^(180|1[0-7][0-9]|[1-9][0-9]?)$",
+      "help": "A whole number of degrees from 1 to 180."
+    },
+    "angle_b": {
+      "label": "Angle B",
+      "default": "45",
+      "pattern": "^(180|1[0-7][0-9]|[1-9][0-9]?)$",
+      "help": "A whole number of degrees from 1 to 180."
+    },
+    "direction": {
+      "label": "Direction",
+      "default": "clockwise",
+      "pattern": "^(clockwise|anticlockwise)$",
+      "help": "clockwise (angle goes up) or anticlockwise (angle goes down)."
+    },
+    "direction_a": {
+      "label": "Direction A",
+      "default": "clockwise",
+      "pattern": "^(clockwise|anticlockwise)$",
+      "help": "clockwise (angle goes up) or anticlockwise (angle goes down)."
+    },
+    "direction_b": {
+      "label": "Direction B",
+      "default": "anticlockwise",
+      "pattern": "^(clockwise|anticlockwise)$",
+      "help": "clockwise (angle goes up) or anticlockwise (angle goes down)."
+    },
+    "speed": {
+      "label": "Speed",
+      "default": "slow",
+      "pattern": "^(slow|medium|fast)$",
+      "help": "slow, medium or fast."
+    },
+    "timing": {
+      "label": "Timing",
+      "default": "finish-together",
+      "pattern": "^(start-together|finish-together)$",
+      "help": "start-together or finish-together."
+    },
+    "watch_motor": {
+      "label": "Motor to switch off",
+      "default": "wrist_roll",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names."
+    },
+    "seconds": {
+      "label": "Seconds",
+      "default": "20",
+      "pattern": "^([5-9]|[1-5][0-9]|60)$",
+      "help": "From 5 to 60 seconds."
+    },
+    "test_motor": {
+      "label": "Motor",
+      "default": "wrist_roll",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names."
+    },
+    "test_angle": {
+      "label": "Angle",
+      "default": "45",
+      "pattern": "^(15|30|45|60|90)$",
+      "help": "15, 30, 45, 60 or 90."
+    },
+    "gripper_open": {
+      "label": "Gripper opening",
+      "default": "60",
+      "pattern": "^(100|[1-9]?[0-9])$",
+      "help": "0 (closed) to 100 (fully open)."
+    },
+    "times": {
+      "label": "Times",
+      "default": "3",
+      "pattern": "^[1-5]$",
+      "help": "1 to 5."
+    },
+    "wave_angle": {
+      "label": "Wave size",
+      "default": "30",
+      "pattern": "^(15|20|30|45)$",
+      "help": "15, 20, 30 or 45 degrees."
+    },
+    "answer": {
+      "label": "Answer",
+      "default": "yes",
+      "pattern": "^(yes|no)$",
+      "help": "yes or no."
+    },
+    "reach_dir": {
+      "label": "Direction",
+      "default": "up",
+      "pattern": "^(up|down)$",
+      "help": "up or down."
+    },
+    "amount": {
+      "label": "How far",
+      "default": "small",
+      "pattern": "^(small|medium|large)$",
+      "help": "small, medium or large."
+    },
+    "pose_name": {
+      "label": "Pose name",
+      "default": "pose1",
+      "pattern": "^[a-z][a-z0-9_-]{0,23}$",
+      "help": "Lower-case letters, numbers, - and _, starting with a letter."
+    },
+    "dance": {
+      "label": "Dance",
+      "default": "robot",
+      "pattern": "^(robot|wave|disco)$",
+      "help": "robot, wave or disco."
+    },
+    "square_size": {
+      "label": "Square size",
+      "default": "small",
+      "pattern": "^(small|medium|large)$",
+      "help": "small, medium or large."
+    },
+    "pick_pose": {
+      "label": "Pick-up pose",
+      "default": "pick",
+      "pattern": "^[a-z][a-z0-9_-]{0,23}$",
+      "help": "A pose you saved in task 10."
+    },
+    "place_pose": {
+      "label": "Put-down pose",
+      "default": "place",
+      "pattern": "^[a-z][a-z0-9_-]{0,23}$",
+      "help": "A pose you saved in task 10."
+    },
+    "lock_joint": {
+      "label": "Locked joint",
+      "default": "wrist_roll",
+      "pattern": "^(shoulder_pan|shoulder_lift|elbow_flex|wrist_flex|wrist_roll|gripper)$",
+      "help": "One of the six motor names."
+    }
+  },
+  "commands": {
+    "install-miniforge": {
+      "title": "Install Miniforge (conda)",
+      "display": [
+        "wget \"https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh\"",
+        "bash Miniforge3-$(uname)-$(uname -m).sh"
+      ],
+      "platforms": [
+        "linux",
+        "darwin"
+      ],
+      "conda": "none",
+      "cwd": "~",
+      "example": [
+        "Saving to: 'Miniforge3-Linux-x86_64.sh'  100%",
+        "Welcome to Miniforge3",
+        "Do you accept the license terms? [yes|no]",
+        ">>> yes",
+        "Thank you for installing Miniforge3!"
+      ]
+    },
+    "create-env": {
+      "title": "Create the LeRobot environment",
+      "display": [
+        "conda create -y -n lerobot python=3.12",
+        "conda activate lerobot",
+        "conda env config vars set PYTHONNOUSERSITE=1",
+        "conda activate lerobot"
+      ],
+      "run": "conda create -y -n lerobot python=3.12 && conda activate lerobot && conda env config vars set PYTHONNOUSERSITE=1 && conda activate lerobot && python --version",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "base",
+      "cwd": "~",
+      "example": [
+        "Preparing transaction: done",
+        "Executing transaction: done",
+        "# To activate this environment, use",
+        "#     $ conda activate lerobot",
+        "(lerobot) $"
+      ],
+      "windows": {
+        "example": [
+          "Preparing transaction: done",
+          "Executing transaction: done",
+          "#     $ conda activate lerobot",
+          "(lerobot) C:\\Users\\you>"
+        ]
+      }
+    },
+    "install-ffmpeg": {
+      "title": "Install ffmpeg",
+      "display": [
+        "conda install ffmpeg -c conda-forge"
+      ],
+      "run": "conda install -y ffmpeg -c conda-forge",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Solving environment: done",
+        "Downloading and Extracting Packages",
+        "Executing transaction: done",
+        "(lerobot) $"
+      ],
+      "windows": {
+        "example": [
+          "Solving environment: done",
+          "Downloading and Extracting Packages",
+          "Executing transaction: done",
+          "(lerobot) C:\\Users\\you>"
+        ]
+      }
+    },
+    "install-git": {
+      "title": "Install Git (Windows)",
+      "display": [
+        "conda install -y git"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Solving environment: done",
+        "Executing transaction: done",
+        "(lerobot) C:\\Users\\you>"
+      ]
+    },
+    "clone-lerobot": {
+      "title": "Download LeRobot",
+      "display": [
+        "git clone https://github.com/huggingface/lerobot.git",
+        "cd lerobot"
+      ],
+      "run": "git clone https://github.com/huggingface/lerobot.git && cd lerobot && git log -1 --oneline",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Cloning into 'lerobot'...",
+        "Receiving objects: 100%, done.",
+        "Resolving deltas: 100%, done.",
+        "(lerobot) ~/lerobot $"
+      ],
+      "windows": {
+        "example": [
+          "Cloning into 'lerobot'...",
+          "Receiving objects: 100%, done.",
+          "Resolving deltas: 100%, done.",
+          "(lerobot) C:\\Users\\you\\lerobot>"
+        ]
+      }
+    },
+    "pip-install": {
+      "title": "Install LeRobot with motor support",
+      "display": [
+        "pip install -e \".[feetech]\""
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~/lerobot",
+      "example": [
+        "Obtaining file:///home/you/lerobot",
+        "Installing collected packages: ... lerobot",
+        "Successfully installed lerobot",
+        "(lerobot) ~/lerobot $"
+      ],
+      "windows": {
+        "example": [
+          "Obtaining file:///C:/Users/you/lerobot",
+          "Installing collected packages: ... lerobot",
+          "Successfully installed lerobot",
+          "(lerobot) C:\\Users\\you\\lerobot>"
+        ]
+      }
+    },
+    "find-port": {
+      "title": "Find the USB port",
+      "display": [
+        "lerobot-find-port"
+      ],
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Finding all available ports for the MotorsBus.",
+        "Remove the USB cable from your MotorsBus and press Enter when done.",
+        "The port of this MotorsBus is '/dev/ttyACM0'",
+        "Reconnect the USB cable."
+      ],
+      "windows": {
+        "example": [
+          "Finding all available ports for the MotorsBus.",
+          "Remove the USB cable from your MotorsBus and press Enter when done.",
+          "The port of this MotorsBus is 'COM3'",
+          "Reconnect the USB cable."
+        ]
+      }
+    },
+    "chmod-ports": {
+      "title": "Allow access to the ports (Linux)",
+      "display": [
+        "sudo chmod 666 {follower_port}",
+        "sudo chmod 666 {leader_port}"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "conda": "none",
+      "cwd": "~",
+      "sudo": true,
+      "example": [
+        "[sudo] password for you:",
+        "$",
+        "# No message means it worked"
+      ]
+    },
+    "setup-follower": {
+      "title": "Set up the follower motors",
+      "display": [
+        "lerobot-setup-motors \\",
+        "    --robot.type=so101_follower \\",
+        "    --robot.port={follower_port}"
+      ],
+      "run": "lerobot-setup-motors --robot.type=so101_follower --robot.port={follower_port}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Connect the controller board to the 'gripper' motor only and press enter.",
+        "'gripper' motor id set to 6",
+        "Connect the controller board to the 'wrist_roll' motor only and press enter.",
+        "..."
+      ]
+    },
+    "setup-leader": {
+      "title": "Set up the leader motors",
+      "display": [
+        "lerobot-setup-motors \\",
+        "    --teleop.type=so101_leader \\",
+        "    --teleop.port={leader_port}"
+      ],
+      "run": "lerobot-setup-motors --teleop.type=so101_leader --teleop.port={leader_port}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Connect the controller board to the 'gripper' motor only and press enter.",
+        "'gripper' motor id set to 6",
+        "...",
+        "'shoulder_pan' motor id set to 1"
+      ]
+    },
+    "calibrate-follower": {
+      "title": "Calibrate the follower arm",
+      "display": [
+        "lerobot-calibrate \\",
+        "    --robot.type=so101_follower \\",
+        "    --robot.port={follower_port} \\",
+        "    --robot.id={follower_id}"
+      ],
+      "run": "lerobot-calibrate --robot.type=so101_follower --robot.port={follower_port} --robot.id={follower_id}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Move {follower_id} to the middle of its range of motion and press ENTER....",
+        "Move all joints sequentially through their entire ranges of motion.",
+        "Recording positions. Press ENTER to stop...",
+        "Calibration saved"
+      ]
+    },
+    "calibrate-leader": {
+      "title": "Calibrate the leader arm",
+      "display": [
+        "lerobot-calibrate \\",
+        "    --teleop.type=so101_leader \\",
+        "    --teleop.port={leader_port} \\",
+        "    --teleop.id={leader_id}"
+      ],
+      "run": "lerobot-calibrate --teleop.type=so101_leader --teleop.port={leader_port} --teleop.id={leader_id}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Move {leader_id} to the middle of its range of motion and press ENTER....",
+        "Move all joints sequentially through their entire ranges of motion.",
+        "Recording positions. Press ENTER to stop...",
+        "Calibration saved"
+      ]
+    },
+    "teleoperate": {
+      "title": "Teleoperate",
+      "display": [
+        "lerobot-teleoperate \\",
+        "    --robot.type=so101_follower \\",
+        "    --robot.port={follower_port} \\",
+        "    --robot.id={follower_id} \\",
+        "    --teleop.type=so101_leader \\",
+        "    --teleop.port={leader_port} \\",
+        "    --teleop.id={leader_id}"
+      ],
+      "run": "lerobot-teleoperate --robot.type=so101_follower --robot.port={follower_port} --robot.id={follower_id} --teleop.type=so101_leader --teleop.port={leader_port} --teleop.id={leader_id}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "{follower_id} connected.",
+        "{leader_id} connected.",
+        "Teleoperating... move the leader arm.",
+        "Press Ctrl + C to stop."
+      ]
+    },
+    "task-positions": {
+      "title": "Read where the arm is",
+      "display": [
+        "so101-task positions \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id}"
+      ],
+      "run": "@SO101_TASK@ positions --port={follower_port} --id={follower_id}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Where every motor is now (0° = middle of its range):",
+        "  Motor 1 · Base             +30.2°",
+        "  Motor 6 · Gripper            12%"
+      ]
+    },
+    "task-rotate": {
+      "title": "Task 1 · Rotate one motor",
+      "display": [
+        "so101-task rotate \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --motor={motor} \\",
+        "    --angle={angle} \\",
+        "    --direction={direction} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ rotate --port={follower_port} --id={follower_id} --motor={motor} --angle={angle} --direction={direction} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Connected to the follower arm on {follower_port}",
+        "shoulder_pan is now at +30.2°",
+        "Turning 90° anticlockwise → goal −59.8° (slow)",
+        "Arrived at −59.8° in 3.0 s ✓"
+      ]
+    },
+    "task-move-two": {
+      "title": "Task 2 · Two motors at once",
+      "display": [
+        "so101-task move-two \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --a={motor_a}:{angle_a}:{direction_a} \\",
+        "    --b={motor_b}:{angle_b}:{direction_b} \\",
+        "    --timing={timing} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ move-two --port={follower_port} --id={follower_id} --a={motor_a}:{angle_a}:{direction_a} --b={motor_b}:{angle_b}:{direction_b} --timing={timing} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "shoulder_lift  +10.0° → +40.0°  (30° clockwise)",
+        "elbow_flex     +70.0° → +25.0°  (45° anticlockwise)",
+        "Moving both… finishing together",
+        "Arrived after 1.6 s: shoulder_lift +39.7°, elbow_flex +25.3° ✓"
+      ]
+    },
+    "task-watch": {
+      "title": "Task 3 · Read the angle by hand",
+      "display": [
+        "so101-task watch \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --motor={watch_motor} \\",
+        "    --seconds={seconds}"
+      ],
+      "run": "@SO101_TASK@ watch --port={follower_port} --id={follower_id} --motor={watch_motor} --seconds={seconds}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Motor 5 · Wrist twist is now switched OFF. Turn it gently with your fingers.",
+        "     +42.5°  −110° [███████████████████·····] +110°",
+        "Motor 5 · Wrist twist is ON again and holds at +42.5° ✓"
+      ]
+    },
+    "task-speed-test": {
+      "title": "Task 4 · Slow, medium, fast",
+      "display": [
+        "so101-task speed-test \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --motor={test_motor} \\",
+        "    --angle={test_angle}"
+      ],
+      "run": "@SO101_TASK@ speed-test --port={follower_port} --id={follower_id} --motor={test_motor} --angle={test_angle}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "  slow      3.4 s  (30°/s)",
+        "  medium    1.9 s  (60°/s)",
+        "  fast      1.2 s  (120°/s)",
+        "Fast was 2.8× quicker than slow ✓"
+      ]
+    },
+    "task-gripper": {
+      "title": "Task 5 · Open and close the gripper",
+      "display": [
+        "so101-task gripper \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --open={gripper_open} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ gripper --port={follower_port} --id={follower_id} --open={gripper_open} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Gripper is 5% open → going to 60% (slow)",
+        "Gripper now 60% open ✓"
+      ]
+    },
+    "task-home": {
+      "title": "Task 6 · Go to the home pose",
+      "display": [
+        "so101-task home \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ home --port={follower_port} --id={follower_id} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Going to the home pose: every joint to its middle (0°)",
+        "Home in 2.4 s ✓"
+      ]
+    },
+    "task-wave": {
+      "title": "Task 7 · Wave hello",
+      "display": [
+        "so101-task wave \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --times={times} \\",
+        "    --angle={wave_angle} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ wave --port={follower_port} --id={follower_id} --times={times} --angle={wave_angle} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Waving hello 3× (30° each way)",
+        "  wave 1 👋",
+        "  wave 2 👋",
+        "  wave 3 👋",
+        "Done ✓"
+      ]
+    },
+    "task-nod": {
+      "title": "Task 8 · Nod yes, shake no",
+      "display": [
+        "so101-task nod \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --answer={answer} \\",
+        "    --times={times} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ nod --port={follower_port} --id={follower_id} --answer={answer} --times={times} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Answering “yes” with Motor 4 · Wrist bend, 3×",
+        "Done ✓"
+      ]
+    },
+    "task-reach": {
+      "title": "Task 9 · Reach up, reach down",
+      "display": [
+        "so101-task reach \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --direction={reach_dir} \\",
+        "    --amount={amount} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ reach --port={follower_port} --id={follower_id} --direction={reach_dir} --amount={amount} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Reaching up: shoulder −10.0° and elbow +10.0° together",
+        "shoulder_lift −10.2°, elbow_flex +10.1° ✓"
+      ]
+    },
+    "task-pose-save": {
+      "title": "Task 10 · Save a pose",
+      "display": [
+        "so101-task pose-save \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --name={pose_name}"
+      ],
+      "run": "@SO101_TASK@ pose-save --port={follower_port} --id={follower_id} --name={pose_name}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Hold the arm with one hand, then press Enter to switch the motors off.",
+        "Motors are off. Move the arm to the pose you want, then press Enter to save it.",
+        "Saved as “pose1” ✓  (motors are on again and holding)"
+      ]
+    },
+    "task-pose-go": {
+      "title": "Task 10 · Go back to a pose",
+      "display": [
+        "so101-task pose-go \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --name={pose_name} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ pose-go --port={follower_port} --id={follower_id} --name={pose_name} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Going to “pose1”",
+        "Arrived in 2.2 s ✓"
+      ]
+    },
+    "task-dance": {
+      "title": "Task 11 · Play a robot dance",
+      "display": [
+        "so101-task dance \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --dance={dance} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ dance --port={follower_port} --id={follower_id} --dance={dance} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Dance “robot”: 5 moves at slow tempo 💃",
+        "  move 1/5",
+        "  …",
+        "Back where we started ✓"
+      ]
+    },
+    "task-square": {
+      "title": "Task 12 · Draw a square in the air",
+      "display": [
+        "so101-task square \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --size={square_size} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ square --port={follower_port} --id={follower_id} --size={square_size} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Drawing a small square (10° per side) with the base and shoulder",
+        "  corner 1",
+        "  …",
+        "Square done ✓"
+      ]
+    },
+    "task-pick-place": {
+      "title": "Task 13 · Pick up a block",
+      "display": [
+        "so101-task pick-place \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --from={pick_pose} \\",
+        "    --to={place_pose} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ pick-place --port={follower_port} --id={follower_id} --from={pick_pose} --to={place_pose} --speed={speed}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "  1. open the gripper",
+        "  2. go to “pick”",
+        "  3. close the gripper on the block",
+        "  …",
+        "Block moved ✓"
+      ]
+    },
+    "task-load": {
+      "title": "Task 14 · Feel the load",
+      "display": [
+        "so101-task load \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --seconds={seconds}"
+      ],
+      "run": "@SO101_TASK@ load --port={follower_port} --id={follower_id} --seconds={seconds}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "  shoulder_pa  shoulder_li   elbow_flex   wrist_flex   wrist_roll      gripper",
+        "      14% 31°C      38% 33°C      22% 32°C       9% 30°C       3% 30°C      41% 32°C"
+      ]
+    },
+    "task-copy-me": {
+      "title": "Task 15 · Copy me, with one joint locked",
+      "display": [
+        "so101-task copy-me \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --leader-port={leader_port} \\",
+        "    --leader-id={leader_id} \\",
+        "    --lock={lock_joint}"
+      ],
+      "run": "@SO101_TASK@ copy-me --port={follower_port} --id={follower_id} --leader-port={leader_port} --leader-id={leader_id} --lock={lock_joint}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Copying the leader, except Motor 5 · Wrist twist which stays at +12.0° 🔒",
+        "Move the leader arm. Press Stop (or Ctrl+C) to finish."
+      ]
+    },
+    "task-relax": {
+      "title": "Relax all motors",
+      "display": [
+        "so101-task relax \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id}"
+      ],
+      "run": "@SO101_TASK@ relax --port={follower_port} --id={follower_id}",
+      "platforms": [
+        "linux",
+        "darwin",
+        "windows"
+      ],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Switching every motor off. Hold the arm: it will sag.",
+        "Motors are off ✓"
+      ]
+    }
+  }
+}

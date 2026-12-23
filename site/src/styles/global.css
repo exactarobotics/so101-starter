@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+/* Design tokens from the SO-101 Starter UI: white with light green. */
+@theme {
+  --color-brand: #237a3f;
+  --color-brand-dark: #175c2e;
+  --color-mint: #e6f4e9;
+  --color-mint-2: #ddf0e2;
+  --color-soft: #f4faf5;
+  --color-line: #cfe8d5;
+  --color-line-2: #e3efe6;
+  --color-code: #f1f7f2;
+  --color-code-line: #d6eadb;
+  --color-ink: #16241b;
+  --color-muted: #4a5d50;
+  --color-muted-2: #3f5446;
+  --color-art: #b9dec2;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display; }
+  a { @apply text-brand; }
+  a:hover { @apply text-brand-dark; }
+  :focus-visible { outline: 3px solid #237a3f66; outline-offset: 2px; border-radius: 6px; }
+}
+
+/* Long-form text written in MDX inside steps and callouts. */
+@layer components {
+  .prose-step p { @apply text-base leading-relaxed text-muted-2; }
+  .prose-step p + p { @apply mt-3; }
+  .prose-step strong { @apply font-semibold text-ink; }
+  .prose-step code, .inline-code {
+    @apply rounded-md bg-code px-1.5 py-0.5 font-mono text-[0.88em] text-brand-dark;
+  }
+  .prose-step ul { @apply flex list-disc flex-col gap-1.5 pl-5 text-muted-2; }
+  .note { @apply text-[15px] leading-normal text-muted; }
+
+  .data-table { @apply w-full border-collapse text-left text-[15px]; }
+  .data-table th { @apply bg-soft px-4 py-3 text-[13px] font-semibold uppercase tracking-wide text-muted; }
+  .data-table td { @apply border-t border-line-2 px-4 py-3 text-muted-2; }
+  .data-table td code { @apply rounded-md bg-code px-1.5 py-0.5 font-mono text-[13px] text-brand-dark; }
+}
+
+/* Ubuntu / Windows text (the switch at the top sets <html data-os>). */
+[data-os='windows'] .only-ubuntu,
+html:not([data-os='windows']) .only-windows { display: none !important; }
+
+/* xterm.js sits inside our dark output panel. */
+.term-host .xterm { padding: 4px 2px; }
+.term-host .xterm-viewport { background-color: transparent !important; }

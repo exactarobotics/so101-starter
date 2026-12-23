@@ -1,0 +1,111 @@
+---
+layout: ../layouts/GuideLayout.astro
+title: Install LeRobot
+heading: Install LeRobot on your computer
+active: install
+badge: Step 1 of 5 · Installation
+intro: LeRobot is the free software from Hugging Face that talks to your robot arm. You will install it once. Copy each command into your Terminal, press <strong>Enter</strong>, and wait until it finishes before the next one.
+chips: ["6 small steps", "Ubuntu · Windows", "Needs internet"]
+video: { name: "01-installation/00-installing-lerobot", label: "Installing LeRobot, start to finish", caption: "An animated walk-through of every command on this page, with the Terminal shown up close." }
+prev: { href: "/", label: "← Back to home" }
+next: { href: "/find-port/", label: "Next: Find the USB port →" }
+---
+import Step from '../components/Step.astro';
+import Callout from '../components/Callout.astro';
+import Row from '../components/Row.astro';
+import CommandBlock from '../components/islands/CommandBlock';
+
+<Step n={1} title="Open the Terminal" video={{ name: "01-installation/01-open-the-terminal", label: "Finding the Terminal on your computer", scenes: ["The search bar opens and “Terminal” is typed", "A window appears with a blinking cursor", "A hand types a word and presses Enter"] }}>
+
+The Terminal is where you type commands.
+
+<p class="only-ubuntu"><strong>Ubuntu:</strong> press <strong>Ctrl + Alt + T</strong>. A window with a blinking cursor opens.</p>
+<p class="only-windows"><strong>Windows:</strong> you will use <strong>Miniforge Prompt</strong>, which step 2 installs. Open it from the Start menu (type “Miniforge”). Use it for every command in this guide; the ordinary Command Prompt doesn't know conda.</p>
+
+<p class="rounded-xl border border-line bg-soft px-4 py-3 text-[15px]">▶ <strong>You can also run the commands directly from this website.</strong> Press the green <strong>Run</strong> button on any command box and it runs in your computer's terminal. This works when the website is started on the computer the arm is plugged into (<a href="/run/">how</a>); otherwise Run copies the command for you.</p>
+
+</Step>
+
+<Step n={2} title="Install Miniforge (conda)" video={{ name: "01-installation/02-install-miniforge", label: "What conda does", scenes: ["A messy desk of programs gets sorted into labelled boxes", "The installer downloads and asks questions", "“yes” is typed, and the Terminal restarts"] }}>
+
+**What this does:** Miniforge installs Python and a tool called conda, which makes clean, separate “boxes” for software.
+
+<div class="only-ubuntu flex flex-col gap-3">
+
+<CommandBlock client:visible command="install-miniforge" />
+
+<p class="note">Answer <strong>yes</strong> to the questions, then close and reopen the Terminal (and restart the website: press Ctrl+C in its window, then <code>npm start</code> again).</p>
+
+</div>
+<div class="only-windows flex flex-col gap-3">
+
+<ol class="m-0 flex list-decimal flex-col gap-2 pl-5 text-base leading-relaxed text-muted-2">
+<li>Open the <a href="https://conda-forge.org/download/" rel="noopener">Miniforge download page</a> and download <strong>Miniforge3-Windows-x86_64.exe</strong>.</li>
+<li>Run it. Choose <strong>Just Me</strong> and keep the suggested folder (<code>C:\Users\you\miniforge3</code>). Leave the other options as they are.</li>
+<li>When it finishes, open <strong>Miniforge Prompt</strong> from the Start menu.</li>
+<li>If the website is running, restart it so it finds conda: press Ctrl+C in its window, then <code>npm start</code> again.</li>
+</ol>
+
+</div>
+
+</Step>
+
+<Step n={3} title="Create the LeRobot environment" video={{ name: "01-installation/03-create-environment", label: "Your private LeRobot box", scenes: ["A new box named lerobot is created", "Python 3.12 drops into it", "The prompt changes to (lerobot): you are inside"] }}>
+
+**What this does:** makes a box named `lerobot` with Python 3.12 inside (LeRobot needs 3.12 or newer), then steps into it. The third line tells Python to use only the packages inside the box, never ones installed elsewhere on your computer, so an old copy can't get mixed in.
+
+<CommandBlock client:visible command="create-env" />
+
+<p class="note">You'll see <strong>(lerobot)</strong> at the start of the line. That means you are inside.</p>
+
+</Step>
+
+<Step n={4} title="Install ffmpeg" video={{ name: "01-installation/04-install-ffmpeg", label: "Why ffmpeg is needed", scenes: ["A camera records the robot", "ffmpeg turns the pictures into a video file", "LeRobot can now save and replay clips"] }}>
+
+**What this does:** ffmpeg lets LeRobot read and save camera videos later.
+
+<CommandBlock client:visible command="install-ffmpeg" />
+
+</Step>
+
+<div class="only-windows">
+<Step n="4b" title="Install Git (Windows only)">
+
+**What this does:** Windows doesn't come with Git, the tool that downloads LeRobot in the next step. This puts it inside your `lerobot` box.
+
+<CommandBlock client:visible command="install-git" />
+
+</Step>
+</div>
+
+<Step n={5} title="Download LeRobot" video={{ name: "01-installation/05-download-lerobot", label: "Copying LeRobot from GitHub", scenes: ["The GitHub project appears in a cloud", "Files fly down into a new lerobot folder", "cd steps inside the folder"] }}>
+
+**What this does:** copies the LeRobot code from GitHub to your computer and opens its folder.
+
+<CommandBlock client:visible command="clone-lerobot" />
+
+</Step>
+
+<Step n={6} title="Install LeRobot with motor support" video={{ name: "01-installation/06-install-lerobot", label: "Installing LeRobot and motor support", scenes: ["Puzzle pieces of LeRobot click together", "The feetech piece connects to a motor", "A green check appears: no errors"] }}>
+
+**What this does:** installs LeRobot plus the `feetech` add-on, which knows how to talk to the SO-101's motors.
+
+<CommandBlock client:visible command="pip-install" />
+
+<p class="note">This can take a few minutes. When it ends without red “ERROR” lines, you're done.</p>
+
+</Step>
+
+<Row>
+<Callout title="Remember every time">
+
+Each new Terminal window starts outside the box. Type `conda activate lerobot` first, every time. (The Run button does this for you.)
+
+</Callout>
+<Callout title="Something went wrong?" tone="warn">
+
+- <span class="only-ubuntu">**“conda: command not found”**: close the Terminal and open it again.</span><span class="only-windows">**“'conda' is not recognized”**: you are in the ordinary Command Prompt. Open **Miniforge Prompt** instead.</span>
+- <span class="only-ubuntu">**“git: command not found”**: run `sudo apt install git`, then repeat step 5.</span><span class="only-windows">**“'git' is not recognized”**: do step 4b, then repeat step 5.</span>
+
+</Callout>
+</Row>

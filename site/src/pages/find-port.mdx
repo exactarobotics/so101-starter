@@ -1,0 +1,71 @@
+---
+layout: ../layouts/GuideLayout.astro
+title: Find the USB port
+heading: Find your arm's USB port
+active: port
+badge: Step 2 of 5 · Easy task
+intro: When you plug the motor board into your computer, the computer gives it a name, called a <strong>port</strong>. LeRobot needs that name to find each arm. A small helper finds it for you.
+video: { name: "02-find-usb-port/00-what-is-a-port", label: "What is a USB port name?", caption: "An animation of plugging in the board and watching its port name appear." }
+prev: { href: "/install/", label: "← Installation" }
+next: { href: "/motor-ids/", label: "Next: Motor IDs →" }
+---
+import Step from '../components/Step.astro';
+import Callout from '../components/Callout.astro';
+import Row from '../components/Row.astro';
+import CommandBlock from '../components/islands/CommandBlock';
+import SetupSettings from '../components/islands/SetupSettings';
+
+<Step n={1} title="Connect one board" video={{ name: "02-find-usb-port/01-connect-the-board", label: "Connecting the board", scenes: ["The power cable plugs into the board", "A USB-C cable goes from board to computer", "A small light on the board turns on"] }}>
+
+Plug the motor board's power supply in, then connect the board to your computer with the USB-C cable. Start with the **follower** arm's board.
+
+</Step>
+
+<Step n={2} title="Run the port finder" video={{ name: "02-find-usb-port/02-run-port-finder", label: "Running the port finder", scenes: ["lerobot-find-port is typed", "The computer lists its USB connections", "It asks you to unplug the cable"] }}>
+
+Make sure you see **(lerobot)** in your Terminal, then type:
+
+<CommandBlock client:visible command="find-port" />
+
+</Step>
+
+<Step n={3} title="Unplug when it asks" video={{ name: "02-find-usb-port/03-how-the-helper-finds-it", label: "How the helper finds your port", scenes: ["The cable is unplugged", "One name disappears from the list and glows", "That name is your arm's port"] }}>
+
+The helper asks you to unplug the USB cable and press **Enter**. It notices which port disappeared, and that is your arm. It prints something like this:
+
+<pre class="only-windows m-0 rounded-[14px] border border-code-line bg-code px-4 py-3 font-mono text-sm leading-[1.75]">The port of this MotorsBus is 'COM3'
+Reconnect the USB cable.</pre>
+<pre class="only-ubuntu m-0 rounded-[14px] border border-code-line bg-code px-4 py-3 font-mono text-sm leading-[1.75]">The port of this MotorsBus is '/dev/ttyACM0'
+Reconnect the USB cable.</pre>
+
+<p class="note">Using the Run button? Click inside the dark output box first, then press Enter there.</p>
+
+</Step>
+
+<Step n={4} title="Repeat for the leader board" video={{ name: "02-find-usb-port/04-two-arms-two-ports", label: "Two arms, two ports", scenes: ["The leader board plugs in", "The helper runs again and finds a second name", "Both names go on sticky notes"] }}>
+
+Plug the cable back in, connect the **leader** arm's board and run the helper again. Type both names here: every command on the next pages will use them automatically.
+
+<SetupSettings client:visible fields={["follower_port", "leader_port"]} />
+
+</Step>
+
+<section class="flex flex-col gap-4 pt-2">
+  <h2 class="text-[26px] font-bold">What port names look like</h2>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <div class="only-ubuntu rounded-2xl border border-line-2 px-5 py-4"><span class="text-sm font-semibold text-muted">Ubuntu</span><div class="mt-1 font-mono text-brand-dark">/dev/ttyACM0, /dev/ttyACM1</div><p class="mt-1 text-[14px] text-muted">Always starts with <code>/dev/</code>.</p></div>
+    <div class="only-windows rounded-2xl border border-line-2 px-5 py-4"><span class="text-sm font-semibold text-muted">Windows</span><div class="mt-1 font-mono text-brand-dark">COM3, COM4</div><p class="mt-1 text-[14px] text-muted">Always <code>COM</code> and a number. Device Manager → Ports (COM &amp; LPT) shows them too.</p></div>
+  </div>
+</section>
+
+<div class="only-ubuntu">
+<Row>
+<Callout title="Ubuntu only: allow access to the port" tone="warn">
+
+If you get a “permission denied” message, give yourself access. This uses your saved port names:
+
+<CommandBlock client:visible command="chmod-ports" />
+
+</Callout>
+</Row>
+</div>

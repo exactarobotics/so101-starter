@@ -1,0 +1,27 @@
+---
+// One numbered step: number circle, text + command, and its animation.
+// layout="side" (default) puts the video on the right; "below" under the text.
+import StepVideo from './StepVideo.astro';
+interface Props {
+  n: number | string;
+  title: string;
+  kicker?: string;
+  video?: { name: string; label: string; scenes: string[] };
+  layout?: 'side' | 'below';
+  level?: 2 | 3;
+}
+const { n, title, kicker, video, layout = 'side', level = 2 } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
+---
+<div class="flex flex-wrap items-start gap-x-8 gap-y-5 border-b border-line-2 pb-7 last:border-b-0">
+  <span class="flex h-11 w-11 flex-[0_0_44px] items-center justify-center rounded-full bg-brand text-lg font-bold text-white">{n}</span>
+  <div class:list={['flex min-w-0 flex-col gap-3', layout === 'below' ? 'flex-[1_1_0] max-w-[720px]' : 'flex-[1_1_420px]']}>
+    {kicker && <span class="text-[13px] font-semibold tracking-wide text-brand uppercase">{kicker}</span>}
+    <H class="pt-1.5 text-[26px] font-bold leading-tight">{title}</H>
+    <div class="prose-step flex flex-col gap-3"><slot /></div>
+    {video && layout === 'below' && <div class="mt-2"><StepVideo {...video} /></div>}
+  </div>
+  {video && layout === 'side' && (
+    <div class="min-w-[280px] flex-[0_1_380px]"><StepVideo {...video} /></div>
+  )}
+</div>

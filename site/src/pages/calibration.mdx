@@ -1,0 +1,76 @@
+---
+layout: ../layouts/GuideLayout.astro
+title: Calibration
+heading: "Calibrate: teach the arm where it is"
+active: calibration
+badge: Step 5 of 5 · Easy task
+intro: "Every arm is built a tiny bit differently. Calibration shows LeRobot the middle of each joint and how far it can bend. Then the leader and follower agree on every position, and the follower copies you exactly."
+video: { name: "05-calibration/00-calibration-in-2-moves", label: "Calibration in 2 moves", caption: "An animation of the middle pose, then each joint swept end to end." }
+prev: { href: "/assembly/", label: "← Assembly" }
+next: { href: "/tasks/", label: "Next: Simple tasks →" }
+---
+import Step from '../components/Step.astro';
+import Callout from '../components/Callout.astro';
+import Row from '../components/Row.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import CommandBlock from '../components/islands/CommandBlock';
+import SetupSettings from '../components/islands/SetupSettings';
+
+<div class="grid gap-4 border-b border-line-2 pb-8 md:grid-cols-2">
+  <div class="flex gap-4 rounded-2xl border border-line bg-soft p-5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint-2 font-display text-lg font-bold text-brand-dark">A</span>
+    <div><strong class="font-display text-lg">Move to the middle</strong><p class="mt-1 text-[15px] leading-normal text-muted-2">By hand, put every joint halfway through its range, like the arm standing in an upside-down “L”. Then press Enter.</p></div>
+  </div>
+  <div class="flex gap-4 rounded-2xl border border-line bg-soft p-5">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint-2 font-display text-lg font-bold text-brand-dark">B</span>
+    <div><strong class="font-display text-lg">Sweep each joint</strong><p class="mt-1 text-[15px] leading-normal text-muted-2">Slowly move each joint all the way one direction, then all the way back. The screen records the lowest and highest numbers. Press Enter when done.</p></div>
+  </div>
+</div>
+
+<Step n={1} title="Calibrate the follower arm" video={{ name: "05-calibration/01-calibrate-follower", label: "Calibrating the follower", scenes: ["The arm is moved to its middle pose", "Each joint swings slowly to both ends", "Numbers on screen grow, then Enter saves them"] }}>
+
+Give each arm a name. Use the **same name every time** after this, so LeRobot finds its calibration file.
+
+<SetupSettings client:visible fields={["follower_id", "leader_id"]} />
+
+<CommandBlock client:visible command="calibrate-follower" />
+
+<p class="note">Do moves A and B when the screen asks.</p>
+
+</Step>
+
+<Step n={2} title="Calibrate the leader arm" video={{ name: "05-calibration/02-calibrate-leader", label: "Calibrating the leader", scenes: ["The same middle pose on the leader", "Each joint and the trigger move end to end", "The calibration file is saved"] }}>
+
+<CommandBlock client:visible command="calibrate-leader" />
+
+<p class="note">Same two moves: middle pose, then sweep every joint.</p>
+
+</Step>
+
+<Step n={3} title="Try it: move the leader, watch the follower" video={{ name: "05-calibration/03-leader-and-follower", label: "Leader and follower moving together", scenes: ["You move the leader by hand", "The follower copies every move", "Squeeze the trigger and the gripper closes"] }}>
+
+This is called **teleoperation**. Keep your hands away from the follower arm while it moves. Press **Stop** (or Ctrl + C) to end.
+
+<CommandBlock client:visible command="teleoperate" />
+
+</Step>
+
+<section class="flex flex-wrap items-center gap-10 rounded-[20px] border border-line bg-soft p-7">
+  <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
+    <span class="self-start rounded-full bg-mint-2 px-3 py-1 text-sm font-semibold text-brand-dark">🎉 Finished</span>
+    <h2 class="text-[30px] font-bold">You did it!</h2>
+    <p class="text-base leading-relaxed text-muted-2">Your SO-101 is installed, numbered, built and calibrated. If a joint moves the wrong way or jumps, run the calibration for that arm again; it saves over the old one.</p>
+  </div>
+  <div class="min-w-0 flex-[1_1_420px]">
+    <VideoPlayer name="05-calibration/04-your-first-teleoperation" label="Your first teleoperation" caption="The follower copying the leader, move for move." />
+  </div>
+</section>
+
+<Row>
+<Callout title="Something went wrong?" tone="warn">
+
+- **Arm doesn't move:** check power and that the two ports aren't swapped.
+- **Motor not found:** a cable is loose between two joints.
+
+</Callout>
+</Row>

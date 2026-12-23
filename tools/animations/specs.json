@@ -1,0 +1,1032 @@
+[
+ {
+  "file": "00-home/01-meet-the-so101.mp4",
+  "tag": "Home",
+  "title": "Meet the SO-101 robot arm",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The SO-101 comes as two arms: a leader and a follower",
+    "mode": "twoarms"
+   },
+   {
+    "type": "arm",
+    "caption": "You move the leader by hand; the follower copies every move",
+    "mode": "mirror"
+   },
+   {
+    "type": "arm",
+    "caption": "Six motors, one in each joint, make it move",
+    "mode": "buildall"
+   }
+  ],
+  "end": "Ready to build yours?",
+  "next": "Start with step 1: Installation"
+ },
+ {
+  "file": "00-home/02-glossary-terminal.mp4",
+  "tag": "Home · Five words",
+  "title": "Terminal",
+  "scenes": [
+   {
+    "type": "search",
+    "caption": "The Terminal is a text window for commands",
+    "query": "Terminal"
+   },
+   {
+    "type": "terminal",
+    "caption": "You type a command and press Enter",
+    "lines": [
+     {
+      "cmd": "echo hello"
+     },
+     {
+      "out": "hello"
+     }
+    ]
+   },
+   {
+    "type": "check",
+    "caption": "The computer answers right below",
+    "text": "Commands in, answers out"
+   }
+  ],
+  "end": "That's a terminal!",
+  "next": ""
+ },
+ {
+  "file": "00-home/03-glossary-environment.mp4",
+  "tag": "Home · Five words",
+  "title": "Environment",
+  "scenes": [
+   {
+    "type": "sort",
+    "caption": "Programs get sorted into separate boxes"
+   },
+   {
+    "type": "env",
+    "caption": "LeRobot gets its own box with Python inside"
+   },
+   {
+    "type": "check",
+    "caption": "Nothing mixes with your other programs",
+    "text": "Clean and separate"
+   }
+  ],
+  "end": "That's an environment!",
+  "next": ""
+ },
+ {
+  "file": "00-home/04-glossary-servo-motor.mp4",
+  "tag": "Home · Five words",
+  "title": "Servo motor",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Each joint has a servo motor",
+    "mode": "buildall"
+   },
+   {
+    "type": "arm",
+    "caption": "A servo always knows its own position",
+    "mode": "swing",
+    "joint": 2,
+    "angle": true
+   },
+   {
+    "type": "motors",
+    "caption": "Six servos share one cable, each with its own number",
+    "mode": "done"
+   }
+  ],
+  "end": "That's a servo motor!",
+  "next": ""
+ },
+ {
+  "file": "00-home/05-glossary-port.mp4",
+  "tag": "Home · Five words",
+  "title": "Port",
+  "scenes": [
+   {
+    "type": "board",
+    "caption": "Plug the motor board into your computer",
+    "mode": "one"
+   },
+   {
+    "type": "ports",
+    "caption": "The computer gives the connection a name",
+    "mode": "scan"
+   },
+   {
+    "type": "ports",
+    "caption": "That name is the port LeRobot uses",
+    "mode": "unplug"
+   }
+  ],
+  "end": "That's a port!",
+  "next": ""
+ },
+ {
+  "file": "00-home/06-glossary-calibration.mp4",
+  "tag": "Home · Five words",
+  "title": "Calibration",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Move the arm to its middle pose",
+    "mode": "middle"
+   },
+   {
+    "type": "arm",
+    "caption": "Sweep every joint end to end",
+    "mode": "sweep"
+   },
+   {
+    "type": "check",
+    "caption": "Now LeRobot knows each joint's range",
+    "text": "Calibrated!"
+   }
+  ],
+  "end": "That's calibration!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/00-installing-lerobot.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Installing LeRobot, start to finish",
+  "scenes": [
+   {
+    "type": "terminal",
+    "caption": "Create your LeRobot box",
+    "lines": [
+     {
+      "cmd": "conda create -y -n lerobot python=3.10"
+     },
+     {
+      "out": "Executing transaction: done"
+     },
+     {
+      "cmd": "conda activate lerobot"
+     }
+    ]
+   },
+   {
+    "type": "terminal",
+    "caption": "Download and install LeRobot",
+    "lines": [
+     {
+      "cmd": "git clone https://github.com/huggingface/lerobot.git"
+     },
+     {
+      "cmd": "cd lerobot"
+     },
+     {
+      "cmd": "pip install -e \".[feetech]\""
+     },
+     {
+      "out": "Successfully installed lerobot",
+      "ok": true
+     }
+    ],
+    "prompt": "(lerobot) $"
+   },
+   {
+    "type": "check",
+    "caption": "That's it: LeRobot is ready",
+    "text": "LeRobot installed"
+   }
+  ],
+  "end": "LeRobot is ready!",
+  "next": "Next: Find the USB port"
+ },
+ {
+  "file": "01-installation/01-open-the-terminal.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Finding the Terminal on your computer",
+  "scenes": [
+   {
+    "type": "search",
+    "caption": "The search bar opens and “Terminal” is typed",
+    "query": "Terminal"
+   },
+   {
+    "type": "terminal",
+    "caption": "A window appears with a blinking cursor",
+    "lines": [
+     {
+      "cmd": ""
+     }
+    ]
+   },
+   {
+    "type": "terminal",
+    "caption": "A hand types a word and presses Enter",
+    "lines": [
+     {
+      "cmd": "echo hello"
+     },
+     {
+      "out": "hello"
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/02-install-miniforge.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "What conda does",
+  "scenes": [
+   {
+    "type": "sort",
+    "caption": "A messy desk of programs gets sorted into labelled boxes"
+   },
+   {
+    "type": "terminal",
+    "caption": "The installer downloads and asks questions",
+    "lines": [
+     {
+      "cmd": "bash Miniforge3-$(uname)-$(uname -m).sh"
+     },
+     {
+      "out": "Welcome to Miniforge3"
+     },
+     {
+      "out": "Do you accept the license terms? [yes|no]"
+     }
+    ]
+   },
+   {
+    "type": "terminal",
+    "caption": "“yes” is typed, and the Terminal restarts",
+    "lines": [
+     {
+      "cmd": "yes",
+      "prompt": ">>>"
+     },
+     {
+      "out": "Thank you for installing Miniforge3!",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/03-create-environment.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Your private LeRobot box",
+  "scenes": [
+   {
+    "type": "env",
+    "caption": "A new box named lerobot is created"
+   },
+   {
+    "type": "terminal",
+    "caption": "Python 3.10 drops into it",
+    "lines": [
+     {
+      "cmd": "conda create -y -n lerobot python=3.10"
+     },
+     {
+      "out": "Executing transaction: done",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "type": "terminal",
+    "caption": "The prompt changes to (lerobot): you are inside",
+    "lines": [
+     {
+      "cmd": "conda activate lerobot"
+     },
+     {
+      "cmd": "",
+      "prompt": "(lerobot) $"
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/04-install-ffmpeg.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Why ffmpeg is needed",
+  "scenes": [
+   {
+    "type": "camera",
+    "caption": "A camera records the robot"
+   },
+   {
+    "type": "terminal",
+    "caption": "ffmpeg turns the pictures into a video file",
+    "lines": [
+     {
+      "cmd": "conda install ffmpeg -c conda-forge",
+      "prompt": "(lerobot) $"
+     },
+     {
+      "out": "Executing transaction: done",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "type": "check",
+    "caption": "LeRobot can now save and replay clips",
+    "text": "Videos ready"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/05-download-lerobot.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Copying LeRobot from GitHub",
+  "scenes": [
+   {
+    "type": "download",
+    "caption": "The GitHub project appears in a cloud"
+   },
+   {
+    "type": "terminal",
+    "caption": "Files fly down into a new lerobot folder",
+    "lines": [
+     {
+      "cmd": "git clone https://github.com/huggingface/lerobot.git",
+      "prompt": "(lerobot) $"
+     },
+     {
+      "out": "Cloning into 'lerobot'..."
+     },
+     {
+      "out": "Receiving objects: 100%, done.",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "type": "terminal",
+    "caption": "cd steps inside the folder",
+    "lines": [
+     {
+      "cmd": "cd lerobot",
+      "prompt": "(lerobot) $"
+     },
+     {
+      "cmd": "",
+      "prompt": "(lerobot) ~/lerobot $"
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "01-installation/06-install-lerobot.mp4",
+  "tag": "Step 1 · Installation",
+  "title": "Installing LeRobot and motor support",
+  "scenes": [
+   {
+    "type": "puzzle",
+    "caption": "Puzzle pieces of LeRobot click together",
+    "labels": [
+     "LeRobot",
+     "feetech",
+     "motors"
+    ],
+    "done": "Pieces connected"
+   },
+   {
+    "type": "terminal",
+    "caption": "The feetech piece connects to a motor",
+    "lines": [
+     {
+      "cmd": "pip install -e \".[feetech]\"",
+      "prompt": "(lerobot) ~/lerobot $"
+     },
+     {
+      "out": "Installing collected packages: ... lerobot"
+     }
+    ]
+   },
+   {
+    "type": "check",
+    "caption": "A green check appears: no errors",
+    "text": "Successfully installed"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "02-find-usb-port/00-what-is-a-port.mp4",
+  "tag": "Step 2 · USB port",
+  "title": "What is a USB port name?",
+  "scenes": [
+   {
+    "type": "board",
+    "caption": "Plug in the motor board",
+    "mode": "one"
+   },
+   {
+    "type": "ports",
+    "caption": "The computer names the connection",
+    "mode": "scan"
+   },
+   {
+    "type": "notes",
+    "caption": "Write the name down for each arm"
+   }
+  ],
+  "end": "Now you know your ports!",
+  "next": "Next: Motor IDs"
+ },
+ {
+  "file": "02-find-usb-port/01-connect-the-board.mp4",
+  "tag": "Step 2 · USB port",
+  "title": "Connecting the board",
+  "scenes": [
+   {
+    "type": "board",
+    "caption": "The power cable plugs into the board",
+    "mode": "one"
+   },
+   {
+    "type": "board",
+    "caption": "A USB-C cable goes from board to computer",
+    "mode": "one"
+   },
+   {
+    "type": "check",
+    "caption": "A small light on the board turns on",
+    "text": "Board is on"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "02-find-usb-port/02-run-port-finder.mp4",
+  "tag": "Step 2 · USB port",
+  "title": "Running the port finder",
+  "scenes": [
+   {
+    "type": "terminal",
+    "caption": "lerobot-find-port is typed",
+    "lines": [
+     {
+      "cmd": "lerobot-find-port",
+      "prompt": "(lerobot) $"
+     }
+    ]
+   },
+   {
+    "type": "ports",
+    "caption": "The computer lists its USB connections",
+    "mode": "scan"
+   },
+   {
+    "type": "terminal",
+    "caption": "It asks you to unplug the cable",
+    "lines": [
+     {
+      "out": "Remove the USB cable from your MotorsBus and press Enter when done."
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "02-find-usb-port/03-how-the-helper-finds-it.mp4",
+  "tag": "Step 2 · USB port",
+  "title": "How the helper finds your port",
+  "scenes": [
+   {
+    "type": "ports",
+    "caption": "The cable is unplugged",
+    "mode": "unplug"
+   },
+   {
+    "type": "ports",
+    "caption": "One name disappears from the list and glows",
+    "mode": "unplug"
+   },
+   {
+    "type": "terminal",
+    "caption": "That name is your arm's port",
+    "lines": [
+     {
+      "out": "The port of this MotorsBus is '/dev/ttyACM0'",
+      "ok": true
+     },
+     {
+      "out": "Reconnect the USB cable."
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "02-find-usb-port/04-two-arms-two-ports.mp4",
+  "tag": "Step 2 · USB port",
+  "title": "Two arms, two ports",
+  "scenes": [
+   {
+    "type": "board",
+    "caption": "The leader board plugs in",
+    "mode": "two"
+   },
+   {
+    "type": "ports",
+    "caption": "The helper runs again and finds a second name",
+    "mode": "unplug",
+    "ports": [
+     "/dev/ttyS0",
+     "/dev/ttyACM0",
+     "/dev/ttyACM1"
+    ],
+    "target": 2
+   },
+   {
+    "type": "notes",
+    "caption": "Both names go on sticky notes"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "03-motor-ids/00-why-motors-need-ids.mp4",
+  "tag": "Step 3 · Motor IDs",
+  "title": "Why motors need IDs",
+  "scenes": [
+   {
+    "type": "motors",
+    "caption": "New motors all share the same number",
+    "mode": "same"
+   },
+   {
+    "type": "motors",
+    "caption": "We give each one its own number, 6 down to 1",
+    "mode": "stamp"
+   },
+   {
+    "type": "arm",
+    "caption": "Now LeRobot knows exactly which joint to move",
+    "mode": "swing",
+    "joint": 2
+   }
+  ],
+  "end": "Every motor has a name!",
+  "next": "Next: Assembly"
+ },
+ {
+  "file": "03-motor-ids/01-start-motor-setup.mp4",
+  "tag": "Step 3 · Motor IDs",
+  "title": "Starting motor setup",
+  "scenes": [
+   {
+    "type": "terminal",
+    "caption": "The command is typed with the follower port",
+    "lines": [
+     {
+      "cmd": "lerobot-setup-motors --robot.type=so101_follower --robot.port=/dev/ttyACM0",
+      "prompt": "(lerobot) $"
+     }
+    ]
+   },
+   {
+    "type": "board",
+    "caption": "LeRobot connects to the board",
+    "mode": "one"
+   },
+   {
+    "type": "terminal",
+    "caption": "It asks for the first motor: gripper",
+    "lines": [
+     {
+      "out": "Connect the controller board to the 'gripper' motor only and press enter."
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "03-motor-ids/02-one-motor-at-a-time.mp4",
+  "tag": "Step 3 · Motor IDs",
+  "title": "One motor at a time",
+  "scenes": [
+   {
+    "type": "motors",
+    "caption": "Only the gripper motor is plugged in",
+    "mode": "one"
+   },
+   {
+    "type": "motors",
+    "caption": "Enter is pressed and the number 6 is stamped on it",
+    "mode": "one"
+   },
+   {
+    "type": "motors",
+    "caption": "The next motor gets 5, and so on down to 1",
+    "mode": "stamp"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "03-motor-ids/03-setting-up-the-leader.mp4",
+  "tag": "Step 3 · Motor IDs",
+  "title": "Setting up the leader",
+  "scenes": [
+   {
+    "type": "terminal",
+    "caption": "The leader board connects",
+    "lines": [
+     {
+      "cmd": "lerobot-setup-motors --teleop.type=so101_leader --teleop.port=/dev/ttyACM1",
+      "prompt": "(lerobot) $"
+     }
+    ]
+   },
+   {
+    "type": "gears",
+    "caption": "Each motor's gear label is checked"
+   },
+   {
+    "type": "motors",
+    "caption": "The same 6 → 1 numbering repeats",
+    "mode": "stamp"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/00-full-assembly-overview.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Full assembly overview",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Start at the base with motor 1",
+    "mode": "build",
+    "upto": 0
+   },
+   {
+    "type": "arm",
+    "caption": "Add each joint, bottom to top",
+    "mode": "buildall"
+   },
+   {
+    "type": "arm",
+    "caption": "Finish with the gripper, then test the movement",
+    "mode": "swing",
+    "joint": 5
+   }
+  ],
+  "end": "Arm assembled!",
+  "next": "Next: Calibration"
+ },
+ {
+  "file": "04-assembly/01-joint-1-base.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 1 · Base (shoulder pan)",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Motor 1 drops into the base",
+    "mode": "build",
+    "upto": 0
+   },
+   {
+    "type": "arm",
+    "caption": "Screws fix it in place",
+    "mode": "screws",
+    "joint": 0
+   },
+   {
+    "type": "arm",
+    "caption": "The base is clamped to the table",
+    "mode": "clamp"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/02-joint-2-shoulder-lift.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 2 · Shoulder lift",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Motor 2 slides into the shoulder part",
+    "mode": "build",
+    "upto": 1
+   },
+   {
+    "type": "arm",
+    "caption": "The shoulder joins motor 1's horn",
+    "mode": "screws",
+    "joint": 1
+   },
+   {
+    "type": "arm",
+    "caption": "The shoulder turns left and right",
+    "mode": "swing",
+    "joint": 0
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/03-joint-3-elbow-flex.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 3 · Elbow flex",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The upper arm is attached",
+    "mode": "build",
+    "upto": 2
+   },
+   {
+    "type": "arm",
+    "caption": "Motor 3 is fixed at the elbow",
+    "mode": "screws",
+    "joint": 2
+   },
+   {
+    "type": "arm",
+    "caption": "A cable links motor 2 to motor 3",
+    "mode": "cable",
+    "joint": 2
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/04-joint-4-wrist-flex.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 4 · Wrist flex",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The forearm connects to the elbow",
+    "mode": "build",
+    "upto": 3
+   },
+   {
+    "type": "arm",
+    "caption": "Motor 4 is fixed at the wrist",
+    "mode": "screws",
+    "joint": 3
+   },
+   {
+    "type": "arm",
+    "caption": "The wrist tilts up and down",
+    "mode": "swing",
+    "joint": 3
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/05-joint-5-wrist-roll.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 5 · Wrist roll",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Motor 5 is fitted for the twist",
+    "mode": "build",
+    "upto": 4
+   },
+   {
+    "type": "arm",
+    "caption": "The cable is left slightly loose",
+    "mode": "screws",
+    "joint": 4
+   },
+   {
+    "type": "arm",
+    "caption": "The hand twists freely",
+    "mode": "swing",
+    "joint": 4
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/06-joint-6-gripper.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Joint 6 · Gripper",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Motor 6 goes into the gripper",
+    "mode": "build",
+    "upto": 5
+   },
+   {
+    "type": "arm",
+    "caption": "The moving jaw is screwed on",
+    "mode": "screws",
+    "joint": 5
+   },
+   {
+    "type": "arm",
+    "caption": "The board's cable plugs into motor 1",
+    "mode": "swing",
+    "joint": 5
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "04-assembly/07-leader-handle-and-trigger.mp4",
+  "tag": "Step 4 · Assembly",
+  "title": "Leader handle and trigger",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The leader is built the same way, bottom to top",
+    "mode": "buildall"
+   },
+   {
+    "type": "arm",
+    "caption": "A handle and a trigger replace the gripper jaw",
+    "mode": "grip"
+   },
+   {
+    "type": "arm",
+    "caption": "Squeeze the trigger and the follower's gripper closes",
+    "mode": "mirror",
+    "grip": true
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "05-calibration/00-calibration-in-2-moves.mp4",
+  "tag": "Step 5 · Calibration",
+  "title": "Calibration in 2 moves",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "Move A: put the arm in its middle pose",
+    "mode": "middle"
+   },
+   {
+    "type": "arm",
+    "caption": "Move B: sweep every joint end to end",
+    "mode": "sweep"
+   },
+   {
+    "type": "check",
+    "caption": "Press Enter and the calibration is saved",
+    "text": "Calibration saved"
+   }
+  ],
+  "end": "Arm calibrated!",
+  "next": "Next: Teleoperate"
+ },
+ {
+  "file": "05-calibration/01-calibrate-follower.mp4",
+  "tag": "Step 5 · Calibration",
+  "title": "Calibrating the follower",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The arm is moved to its middle pose",
+    "mode": "middle"
+   },
+   {
+    "type": "arm",
+    "caption": "Each joint swings slowly to both ends",
+    "mode": "sweep"
+   },
+   {
+    "type": "terminal",
+    "caption": "Numbers on screen grow, then Enter saves them",
+    "lines": [
+     {
+      "out": "Recording positions. Press ENTER to stop..."
+     },
+     {
+      "out": "Calibration saved",
+      "ok": true
+     }
+    ]
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "05-calibration/02-calibrate-leader.mp4",
+  "tag": "Step 5 · Calibration",
+  "title": "Calibrating the leader",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "The same middle pose on the leader",
+    "mode": "middle"
+   },
+   {
+    "type": "arm",
+    "caption": "Each joint and the trigger move end to end",
+    "mode": "sweep"
+   },
+   {
+    "type": "check",
+    "caption": "The calibration file is saved",
+    "text": "Leader calibrated"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "05-calibration/03-leader-and-follower.mp4",
+  "tag": "Step 5 · Calibration",
+  "title": "Leader and follower moving together",
+  "scenes": [
+   {
+    "type": "arm",
+    "caption": "You move the leader by hand",
+    "mode": "mirror"
+   },
+   {
+    "type": "arm",
+    "caption": "The follower copies every move",
+    "mode": "mirror"
+   },
+   {
+    "type": "arm",
+    "caption": "Squeeze the trigger and the gripper closes",
+    "mode": "grip"
+   }
+  ],
+  "end": "You've got it!",
+  "next": ""
+ },
+ {
+  "file": "05-calibration/04-your-first-teleoperation.mp4",
+  "tag": "Step 5 · Calibration",
+  "title": "Your first teleoperation",
+  "scenes": [
+   {
+    "type": "terminal",
+    "caption": "Start teleoperation with both arms",
+    "lines": [
+     {
+      "cmd": "lerobot-teleoperate --robot.type=so101_follower --teleop.type=so101_leader ...",
+      "prompt": "(lerobot) $"
+     },
+     {
+      "out": "Teleoperating... move the leader arm.",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "type": "arm",
+    "caption": "Move the leader; the follower copies you",
+    "mode": "mirror"
+   },
+   {
+    "type": "arm",
+    "caption": "Squeeze the trigger to grab",
+    "mode": "mirror",
+    "grip": true
+   }
+  ],
+  "end": "You did it!",
+  "next": "Your SO-101 is ready to learn"
+ }
+]

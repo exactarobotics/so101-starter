@@ -1,0 +1,43 @@
+{
+  "name": "so101-starter-site",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync-tool": "node -e \"const f=require('fs');if(f.existsSync('../tasks/so101_task.py')){f.mkdirSync('public/downloads',{recursive:true});f.copyFileSync('../tasks/so101_task.py','public/downloads/so101_task.py')}\"",
+    "predev": "npm run sync-tool",
+    "dev": "astro dev",
+    "prebuild": "npm run sync-tool",
+    "build": "astro build",
+    "start": "npm run build && node runner/serve.mjs",
+    "serve": "node runner/serve.mjs",
+    "preview": "astro preview",
+    "check": "astro sync && tsc --noEmit -p .",
+    "test": "node --test runner/runner.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "astro": "^7.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "ws": "^8.23.4"
+  },
+  "optionalDependencies": {
+    "@lydell/node-pty": "^1.2.0-beta.19"
+  }
+}

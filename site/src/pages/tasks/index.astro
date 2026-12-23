@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TaskCover from '../../components/TaskCover.astro';
+import StopMotors from '../../components/islands/StopMotors';
+import { TASKS, LEVELS } from '../../data/tasks';
+
+const before = [
+  { t: 'Calibrated arm', d: 'You finished step 5. The tasks use the calibration to know each joint’s middle and limits.', href: '/calibration/' },
+  { t: 'Clamped down, space clear', d: 'Clamp the follower to the table. Nothing within its reach: no cups, cables or hands.' },
+  { t: 'Power and USB in', d: 'Plug in the follower’s power supply and USB cable. Task 15 also needs the leader arm.' },
+  { t: 'Website started here', d: 'Run works when this website runs on the arm’s computer (npm start). Otherwise Copy works too.', href: '/run/' },
+];
+---
+<BaseLayout title="Simple tasks" active="tasks" description="15 short tasks for high school students that show how a robot arm works, each run with one command.">
+  <section class="border-b border-line-2 bg-soft">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-14 md:px-8">
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
+        <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Step 6 · 15 tasks · for ages 14+</span>
+        <h1 class="text-[36px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[48px]">Simple tasks: learn how the arm works</h1>
+        <p class="text-lg leading-relaxed text-muted-2">Your arm is built and calibrated. Now make it move! Each task is <b>one command</b> you build by clicking choices, then run straight from this page. Start with one motor, finish with little robot programs.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href={`/tasks/${TASKS[0].slug}/`} class="rounded-full bg-brand px-6 py-3.5 font-semibold text-white no-underline hover:bg-brand-dark hover:text-white">Start with Task 1</a>
+          <a href="#teachers" class="rounded-full border border-line bg-white px-6 py-3.5 font-semibold no-underline hover:border-brand">For teachers</a>
+        </div>
+      </div>
+      <div class="min-w-0 flex-[1_1_460px]">
+        <TaskCover n={1} label="Make it move" caption="An animation of the arm doing tasks 1, 2 and 7 will go here." />
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 pt-12 pb-6 md:px-8">
+    <section class="flex flex-col gap-4">
+      <h2 class="text-[28px] font-bold">Before you start</h2>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {before.map((b, k) => (
+          <div class="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4.5">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-mint-2 text-sm font-bold text-brand-dark">{k + 1}</span>
+            <strong class="font-display text-[17px]">{b.t}</strong>
+            <p class="text-[14.5px] leading-normal text-muted-2">{b.d} {b.href && <a href={b.href}>Open →</a>}</p>
+          </div>
+        ))}
+      </div>
+      <StopMotors client:load />
+    </section>
+
+    {([1, 2, 3] as const).map((lv) => (
+      <section class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <span class="text-[13px] font-semibold tracking-wide text-brand uppercase">Level {lv}</span>
+          <h2 class="text-[28px] font-bold">{LEVELS[lv].name}</h2>
+          <p class="text-base text-muted-2">{LEVELS[lv].sub}</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {TASKS.filter((t) => t.level === lv).map((t) => (
+            <a href={`/tasks/${t.slug}/`} class="group flex min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-white p-4 text-ink no-underline transition hover:-translate-y-0.5 hover:border-brand hover:text-ink hover:shadow-[0_10px_30px_rgba(35,122,63,0.10)]">
+              <TaskCover n={t.n} label={t.cover.label} caption="" size="sm" />
+              <span class="text-[12.5px] font-semibold text-brand">Task {t.n} · {t.motors}</span>
+              <strong class="font-display text-[17px] leading-snug">{t.title}</strong>
+              <span class="text-[14px] leading-normal text-muted-2">{t.short}</span>
+              <span class="mt-auto flex flex-wrap gap-1.5 pt-1">
+                <span class="rounded-full bg-mint px-2.5 py-0.5 text-[12px] font-medium text-brand-dark">{t.learnShort}</span>
+                <span class="rounded-full border border-line px-2.5 py-0.5 text-[12px] text-muted">~{t.minutes} min</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section id="teachers" class="grid scroll-mt-24 gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-line bg-soft p-5">
+        <h2 class="font-display text-xl font-bold">For teachers</h2>
+        <ul class="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] leading-normal text-muted-2">
+          <li>Each task takes 5–15 minutes. Levels 1 and 2 fit in one lesson; level 3 in a second.</li>
+          <li>Every task ends with three “Try this” questions for discussion or homework.</li>
+          <li>All moves are checked against the calibrated limits before the arm moves, and run slowly by default.</li>
+          <li>One arm per 2–3 students works well: one builds the command, one runs it, one watches the arm.</li>
+        </ul>
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <h2 class="font-display text-xl font-bold">Using Copy instead?</h2>
+        <p class="mt-3 text-[15px] leading-normal text-muted-2">If this website isn’t running on the arm’s computer, install the small task tool once in your LeRobot environment, then Copy a command and paste it in your terminal:</p>
+        <pre class="mt-3 overflow-x-auto rounded-xl border border-code-line bg-code px-4 py-3 font-mono text-[13.5px] text-brand-dark">conda activate lerobot
+pip install ./tasks</pre>
+        <p class="mt-2 text-[14px] text-muted">Run this inside the <code>so101-starter</code> folder. Or <a href="/downloads/so101_task.py" download>download so101_task.py</a> and type <code>python so101_task.py</code> instead of <code>so101-task</code>.</p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

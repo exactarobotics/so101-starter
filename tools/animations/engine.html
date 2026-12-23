@@ -1,0 +1,194 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;padding:0;background:#fff;width:1280px;height:720px;overflow:hidden}
+svg{display:block}
+text{font-family:Inter,'DejaVu Sans',sans-serif}
+.mono{font-family:'DejaVu Sans Mono',monospace}
+</style></head>
+<body><div id="root"></div>
+<script>
+const G='#237A3F', GD='#175C2E', MINT='#E6F4E9', MINT2='#DDF0E2', SOFT='#F4FAF5', LINE='#CFE8D5', ARM='#9FD3AE', INK='#16241B', MUTED='#4A5D50', ORANGE='#E07A1F';
+const TITLE=2.2, SCENE=4.6, END=1.6;
+let SPEC=null;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(p,a,b)=>clamp((p-a)/(b-a));
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const back=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rad=d=>d*Math.PI/180;
+
+function wrapText(s,max){const w=s.split(' ');const lines=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>max){lines.push(cur.trim());cur=x}else cur+=' '+x}if(cur.trim())lines.push(cur.trim());return lines}
+
+/* ---------- robot arm ---------- */
+function arm(o){
+  const {x,y,s=1,a=[0,10,80,-10,0,20],hl=-1,parts=6,color=ARM,label,drop=0,dropPart=-1,t=0}=o;
+  const pan=Math.cos(rad(a[0])); const L1=150*s,L2=135*s,L3=55*s;
+  const base=`<rect x="${x-60*s}" y="${y-18*s}" width="${120*s}" height="${18*s}" rx="${6*s}" fill="${color}"/><rect x="${x-24*s}" y="${y-70*s}" width="${48*s}" height="${54*s}" rx="${10*s}" fill="${color}"/>`;
+  let out='';
+  if(parts>=0) out+=base;
+  const P1=[x,y-70*s];
+  const d=(p,th,L)=>[p[0]+Math.sin(rad(th))*L*pan,p[1]-Math.cos(rad(th))*L];
+  const th1=a[1], th2=th1+a[2], th3=th2+a[3];
+  let off=(k)=>k===dropPart?-(1-drop)*160*s:0;
+  const P2=d(P1,th1,L1), P3=d(P2,th2,L2), P4=d(P3,th3,L3);
+  const seg_=(A,B,k,w)=>{const oy=off(k);return parts>=k?`<line x1="${A[0]}" y1="${A[1]+oy}" x2="${B[0]}" y2="${B[1]+oy}" stroke="${color}" stroke-width="${w*s}" stroke-linecap="round" opacity="${k===dropPart?clamp(drop*2):1}"/>`:''};
+  out+=seg_(P1,P2,1,26)+seg_(P2,P3,2,22)+seg_(P3,P4,3,18);
+  // gripper
+  if(parts>=5){const oy=off(5);const g=a[5];const tip=d(P4,th3,10*s);const j1=d(tip,th3-g,50*s),j2=d(tip,th3+g*0.3,48*s);
+    out+=`<g opacity="${5===dropPart?clamp(drop*2):1}"><line x1="${tip[0]}" y1="${tip[1]+oy}" x2="${j1[0]}" y2="${j1[1]+oy}" stroke="${color}" stroke-width="${12*s}" stroke-linecap="round"/><line x1="${tip[0]}" y1="${tip[1]+oy}" x2="${j2[0]}" y2="${j2[1]+oy}" stroke="${color}" stroke-width="${12*s}" stroke-linecap="round"/></g>`}
+  // roll marker
+  if(parts>=4){const oy=off(4);const rx=Math.abs(Math.cos(rad(a[4])))*14*s+3;out+=`<ellipse cx="${P4[0]}" cy="${P4[1]+oy}" rx="${rx}" ry="${14*s}" fill="#fff" stroke="${G}" stroke-width="${3*s}" opacity="${4===dropPart?clamp(drop*2):1}"/>`}
+  const J=[[x,y-40*s],P1,P2,P3,P4,d(P4,th3,30*s)];
+  for(let k=0;k<6;k++){ if(k===5||k===4) continue; if(parts<k) continue; const oy=off(k);
+    out+=`<circle cx="${J[k][0]}" cy="${J[k][1]+oy}" r="${13*s}" fill="#fff" stroke="${G}" stroke-width="${4*s}" opacity="${k===dropPart?clamp(drop*2):1}"/>`}
+  if(hl>=0&&parts>=hl){const pulse=1+0.25*Math.sin(t*6);const pt=J[hl];const oy=off(hl);
+    out+=`<circle cx="${pt[0]}" cy="${pt[1]+oy}" r="${26*s*pulse}" fill="none" stroke="${ORANGE}" stroke-width="${4}" opacity="0.9"/><circle cx="${pt[0]}" cy="${pt[1]+oy}" r="${9*s}" fill="${ORANGE}"/>`}
+  if(label) out+=`<text x="${x}" y="${y+40*s}" text-anchor="middle" font-size="${22}" font-weight="700" fill="${GD}">${label}</text>`;
+  return {svg:out,J,P4};
+}
+const JOINTS=['Base (shoulder pan)','Shoulder lift','Elbow flex','Wrist flex','Wrist roll','Gripper'];
+function poseSwing(j,t,amp){const a=[0,10,80,-10,0,20];const w=Math.sin(t*2.4)*amp;
+  if(j===0)a[0]=w*1.6; else if(j===1)a[1]+=w; else if(j===2)a[2]+=w; else if(j===3)a[3]+=w; else if(j===4)a[4]=t*120; else if(j===5)a[5]=22+Math.sin(t*3)*20; return a}
+
+/* ---------- scene renderers: (p, prm, t) -> svg string in stage 40..1240 x 80..590 ---------- */
+const S={};
+S.terminal=(p,prm,t)=>{
+  const X=200,Y=110,W=880,H=440; const lines=prm.lines; let out=`<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="18" fill="${INK}"/><circle cx="${X+28}" cy="${Y+26}" r="7" fill="#3B5A45"/><circle cx="${X+50}" cy="${Y+26}" r="7" fill="#3B5A45"/><circle cx="${X+72}" cy="${Y+26}" r="7" fill="#3B5A45"/><text x="${X+W/2}" y="${Y+32}" text-anchor="middle" font-size="16" fill="#9CCFA8">Terminal</text>`;
+  const n=lines.length; const usable=0.88; let ly=Y+82;
+  lines.forEach((ln,i)=>{const a=i/n*usable,b=(i+1)/n*usable; const lp=seg(p,a,b); if(p<a) return;
+    const isCmd=ln.cmd!==undefined; const txt=isCmd?ln.cmd:ln.out; const pr=isCmd?(ln.prompt||prm.prompt||'$'):'';
+    const shown=isCmd?txt.slice(0,Math.floor(txt.length*clamp(lp*1.3))):txt;
+    const wrapped=wrapText((pr?pr+' ':'')+shown,62);
+    wrapped.forEach((w,k)=>{out+=`<text class="mono" x="${X+36}" y="${ly}" font-size="22" fill="${isCmd?'#FFFFFF':(ln.ok?'#7CE39A':'#BFE3C8')}" opacity="${isCmd?1:clamp(lp*3)}">${esc(w)}</text>`; ly+=34});
+    if(i===n-1||p<b){} });
+  if(Math.floor(t*2)%2===0) out+=`<rect x="${X+36}" y="${ly-22}" width="12" height="26" fill="#7CE39A"/>`;
+  return out};
+S.search=(p,prm,t)=>{
+  const q=prm.query||'Terminal'; const bp=ease(seg(p,0,.2)); let out=`<rect x="340" y="${120-60*(1-bp)}" width="600" height="74" rx="37" fill="#fff" stroke="${LINE}" stroke-width="3" opacity="${bp}"/>
+  <circle cx="390" cy="${157-60*(1-bp)}" r="14" fill="none" stroke="${G}" stroke-width="4" opacity="${bp}"/><line x1="400" y1="${167-60*(1-bp)}" x2="412" y2="${179-60*(1-bp)}" stroke="${G}" stroke-width="4" stroke-linecap="round" opacity="${bp}"/>`;
+  const typed=q.slice(0,Math.floor(q.length*seg(p,.2,.45)));
+  out+=`<text x="432" y="${166}" font-size="30" fill="${INK}">${esc(typed)}</text>`;
+  if(p>.45){const rp=ease(seg(p,.45,.55));out+=`<rect x="340" y="215" width="600" height="80" rx="14" fill="${MINT2}" opacity="${rp}"/><rect x="364" y="233" width="44" height="44" rx="10" fill="${INK}" opacity="${rp}"/><text x="378" y="263" class="mono" font-size="20" fill="#7CE39A" opacity="${rp}">&gt;_</text><text x="428" y="264" font-size="26" font-weight="600" fill="${INK}" opacity="${rp}">${esc(q)}</text>`}
+  if(p>.62){const wp=back(seg(p,.62,.78));const sc=0.5+0.5*wp;out+=`<g transform="translate(640 440) scale(${sc}) translate(-640 -440)" opacity="${clamp(wp)}"><rect x="420" y="330" width="440" height="220" rx="16" fill="${INK}"/><circle cx="446" cy="354" r="6" fill="#3B5A45"/><circle cx="466" cy="354" r="6" fill="#3B5A45"/><circle cx="486" cy="354" r="6" fill="#3B5A45"/><text class="mono" x="450" y="410" font-size="24" fill="#fff">$ ${p>.85?'hello':''}</text>${Math.floor(t*2)%2===0?`<rect x="${p>.85?545:478}" y="390" width="12" height="26" fill="#7CE39A"/>`:''}</g>`}
+  if(p>.85){const kp=seg(p,.85,.95);out+=`<rect x="900" y="470" width="120" height="56" rx="10" fill="#fff" stroke="${G}" stroke-width="3"/><text x="960" y="506" text-anchor="middle" font-size="22" font-weight="700" fill="${G}" transform="translate(0 ${kp<.5?kp*6:3-(kp-.5)*6})">Enter ↵</text>`}
+  return out};
+S.board=(p,prm,t)=>{
+  const two=prm.mode==='two'; let out='';
+  const drawBoard=(cx,label,pp,led)=>{let o=`<rect x="${cx-110}" y="250" width="220" height="150" rx="16" fill="#fff" stroke="${G}" stroke-width="4"/><rect x="${cx-70}" y="285" width="80" height="50" rx="6" fill="${MINT2}"/><text x="${cx}" y="380" text-anchor="middle" font-size="18" fill="${MUTED}">motor board</text>
+    <circle cx="${cx+70}" cy="290" r="10" fill="${led?'#2FD16B':'#C9D6CC'}"/>${led?`<circle cx="${cx+70}" cy="290" r="${16+3*Math.sin(t*6)}" fill="none" stroke="#2FD16B" stroke-width="3" opacity=".6"/>`:''}`;
+    if(label)o+=`<text x="${cx}" y="235" text-anchor="middle" font-size="24" font-weight="700" fill="${GD}">${label}</text>`;
+    const pw=ease(seg(pp,0,.35)); o+=`<path d="M ${cx-330} 330 L ${cx-110-14-120*(1-pw)} 330" stroke="${INK}" stroke-width="8" fill="none"/><rect x="${cx-110-40-120*(1-pw)}" y="316" width="30" height="28" rx="4" fill="${INK}"/><text x="${cx-300}" y="310" font-size="18" fill="${MUTED}">power</text>`;
+    const us=ease(seg(pp,.35,.7)); o+=`<path d="M ${cx+110} 360 C ${cx+200} 360 ${cx+200} ${360+90*us} ${cx+110+200*us} ${360+90*us}" stroke="#555" stroke-width="7" fill="none" opacity="${us>0?1:0}"/>`;
+    return o};
+  if(!two){out+=drawBoard(560,null,p,p>.72);
+    out+=`<rect x="830" y="400" width="250" height="150" rx="12" fill="#fff" stroke="${INK}" stroke-width="4"/><rect x="800" y="550" width="310" height="16" rx="6" fill="${INK}"/><text x="955" y="485" text-anchor="middle" font-size="20" fill="${MUTED}">computer</text>`;
+  } else {out+=drawBoard(400,'Follower',clamp(p*2),p>.38)+drawBoard(880,'Leader',clamp(p*2-1),p>.88);}
+  return out};
+S.ports=(p,prm,t)=>{
+  const ports=prm.ports||['/dev/ttyS0','/dev/ttyACM0','/dev/ttyS1']; const target=prm.target??1; let out=`<rect x="300" y="110" width="680" height="${80+ports.length*70}" rx="18" fill="#fff" stroke="${LINE}" stroke-width="3"/><text x="336" y="160" font-size="24" font-weight="700" fill="${INK}">${esc(prm.head||'USB connections on this computer')}</text>`;
+  ports.forEach((pt,i)=>{const ap=seg(p,.05+i*.08,.15+i*.08); const gone=prm.mode==='unplug'&&i===target&&p>.4; const glow=prm.mode==='unplug'&&i===target&&p>.55;
+    const y=190+i*70; out+=`<rect x="330" y="${y}" width="620" height="56" rx="12" fill="${glow?'#FFF1E3':MINT}" stroke="${glow?ORANGE:'none'}" stroke-width="3" opacity="${ap}"/><text class="mono" x="356" y="${y+37}" font-size="24" fill="${INK}" opacity="${gone&&!glow?0.3:ap}" ${gone?'text-decoration="line-through"':''}>${esc(pt)}</text>`;
+    if(glow)out+=`<text x="930" y="${y+37}" text-anchor="end" font-size="20" font-weight="700" fill="${ORANGE}">disappeared!</text>`});
+  if(prm.mode==='unplug'){const up=ease(seg(p,.15,.38));out+=`<g transform="translate(${1060} ${300+up*90})"><rect x="-22" y="-40" width="44" height="70" rx="8" fill="${INK}"/><rect x="-12" y="-60" width="24" height="22" fill="#888"/><path d="M 0 30 L 0 200" stroke="${INK}" stroke-width="8"/></g><text x="1060" y="230" text-anchor="middle" font-size="20" fill="${MUTED}">unplug</text>`;
+    if(p>.72){const rp=back(seg(p,.72,.86));out+=`<g transform="translate(640 ${200+ports.length*70+70}) scale(${rp})"><rect x="-260" y="-34" width="520" height="68" rx="34" fill="${G}"/><text x="0" y="10" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">Your port: ${esc(ports[target])}</text></g>`}}
+  if(prm.mode==='scan'){out+=`<text x="640" y="${230+ports.length*70+40}" text-anchor="middle" font-size="22" fill="${MUTED}">Scanning${'.'.repeat(1+Math.floor(t*3)%3)}</text>`}
+  return out};
+S.notes=(p,prm,t)=>{let out='';const notes=prm.notes||[['Follower','/dev/ttyACM0'],['Leader','/dev/ttyACM1']];
+  notes.forEach((n,i)=>{const np=back(seg(p,.1+i*.3,.35+i*.3));const x=330+i*360;const rot=i?4:-4;
+    const typed=n[1].slice(0,Math.floor(n[1].length*seg(p,.25+i*.3,.5+i*.3)));
+    out+=`<g transform="translate(${x+130} 330) rotate(${rot}) scale(${np}) translate(${-x-130} -330)"><rect x="${x}" y="200" width="260" height="240" rx="6" fill="#FFF6C9"/><rect x="${x}" y="200" width="260" height="34" fill="#F4E59A"/><text x="${x+24}" y="290" font-size="28" font-weight="700" fill="${INK}">${n[0]}</text><text class="mono" x="${x+24}" y="350" font-size="23" fill="${GD}">${esc(typed)}</text></g>`});
+  return out};
+S.motors=(p,prm,t)=>{
+  const mode=prm.mode||'stamp'; const names=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper']; let out='';
+  const X0=150,dx=170,Y=280; out+=`<path d="M ${X0+40} ${Y+35} L ${X0+5*dx+40} ${Y+35}" stroke="${INK}" stroke-width="6" opacity="${mode==='one'?0.2:1}"/>`;
+  for(let i=0;i<6;i++){const x=X0+i*dx; let num='?'; let hl=false; let fade=false;
+    if(mode==='same'){num='1'; hl=Math.floor(t*3+i)%6===0}
+    if(mode==='stamp'){const order=5-i; const k=Math.floor(p*6.4); if(order<k) num=String(i+1); hl=order===Math.min(k,5)}
+    if(mode==='one'){fade=i!==5; if(i===5){hl=true; if(p>.45) num='6'}}
+    if(mode==='done'){num=String(i+1)}
+    out+=`<g opacity="${fade?0.3:1}"><rect x="${x}" y="${Y}" width="90" height="70" rx="12" fill="#fff" stroke="${hl?ORANGE:G}" stroke-width="${hl?5:3}"/><circle cx="${x+45}" cy="${Y+35}" r="20" fill="${MINT2}"/><text x="${x+45}" y="${Y+44}" text-anchor="middle" font-size="26" font-weight="800" fill="${num==='?'?MUTED:GD}">${num}</text><text x="${x+45}" y="${Y+100}" text-anchor="middle" font-size="15" fill="${MUTED}" class="mono">${names[i]}</text></g>`;
+    if(mode==='stamp'&&hl&&p<.95){const sp=(p*6.4)%1;out+=`<g transform="translate(${x+45} ${Y-70+Math.min(sp,0.5)*80})"><rect x="-26" y="-46" width="52" height="40" rx="6" fill="${G}"/><rect x="-8" y="-70" width="16" height="26" fill="${GD}"/><text x="0" y="-18" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${i+1}</text></g>`}
+    if(mode==='one'&&i===5&&p>.3&&p<.6){out+=`<g transform="translate(${x+45} ${Y-60+seg(p,.3,.45)*40})"><rect x="-26" y="-46" width="52" height="40" rx="6" fill="${G}"/><text x="0" y="-18" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">6</text></g>`}
+  }
+  if(mode==='same')out+=`<text x="640" y="200" text-anchor="middle" font-size="30" font-weight="700" fill="${ORANGE}">All motors answer to “1”. Which one is which?</text>`;
+  if(mode==='one'){out+=`<path d="M ${X0+5*dx+45} ${Y+70} C ${X0+5*dx+45} ${Y+170} 700 ${Y+170} 640 ${Y+200}" stroke="${INK}" stroke-width="6" fill="none"/><rect x="560" y="${Y+190}" width="160" height="70" rx="12" fill="#fff" stroke="${G}" stroke-width="4"/><text x="640" y="${Y+233}" text-anchor="middle" font-size="18" fill="${MUTED}">board</text>`;
+    if(p>.4)out+=`<text x="640" y="200" text-anchor="middle" font-size="28" font-weight="700" fill="${GD}">Enter ↵ → 'gripper' motor id set to 6</text>`}
+  return out};
+S.gears=(p,prm,t)=>{const rows=[['Base / shoulder pan','1 / 191'],['Shoulder lift','1 / 345'],['Elbow flex','1 / 191'],['Wrist flex','1 / 147'],['Wrist roll','1 / 147'],['Gripper (trigger)','1 / 147']];
+  let out=`<rect x="290" y="100" width="700" height="${70+rows.length*62}" rx="18" fill="#fff" stroke="${LINE}" stroke-width="3"/><text x="320" y="146" font-size="24" font-weight="700" fill="${INK}">Leader arm · check each motor's gear label</text>`;
+  rows.forEach((r,i)=>{const y=170+i*62; const ck=p>(.12+i*.13); out+=`<text x="330" y="${y+30}" font-size="22" fill="${INK}">${r[0]}</text><rect x="700" y="${y+4}" width="140" height="40" rx="20" fill="${MINT2}"/><text x="770" y="${y+31}" text-anchor="middle" font-size="20" font-weight="700" fill="${GD}">${r[1]}</text>${ck?`<circle cx="900" cy="${y+24}" r="18" fill="${G}"/><path d="M 891 ${y+24} l 6 7 l 12 -14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`:''}`});return out};
+S.sort=(p,prm,t)=>{let out='';const boxes=[['lerobot',380],['other app',640],['games',900]];
+  boxes.forEach(b=>{out+=`<path d="M ${b[1]-100} 420 L ${b[1]-100} 540 L ${b[1]+100} 540 L ${b[1]+100} 420" stroke="${G}" stroke-width="5" fill="${MINT}"/><text x="${b[1]}" y="575" text-anchor="middle" font-size="22" font-weight="700" fill="${GD}">${b[0]}</text>`});
+  const items=[['Python',0],['ffmpeg',0],['torch',0],['browser',1],['editor',1],['chess',2],['music',2],['feetech',0]];
+  items.forEach((it,i)=>{const sx=200+((i*173)%880),sy=140+((i*97)%170);const tx=boxes[it[1]][0]?boxes[it[1]][1]-60+(i%3)*45:0,ty=470+(i%2)*28;const mp=ease(seg(p,.15+i*.06,.45+i*.06));
+    const x=lerp(sx,tx,mp),y=lerp(sy,ty,mp); const r=(1-mp)*((i%2?1:-1)*12);
+    out+=`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-48" y="-18" width="96" height="36" rx="8" fill="#fff" stroke="${LINE}" stroke-width="2"/><text x="0" y="7" text-anchor="middle" font-size="16" font-weight="600" fill="${INK}">${it[0]}</text></g>`});return out};
+S.env=(p,prm,t)=>{let out='';const bp=back(seg(p,0,.25));
+  out+=`<g transform="translate(640 380) scale(${bp}) translate(-640 -380)"><path d="M 470 280 L 470 470 L 810 470 L 810 280" stroke="${G}" stroke-width="6" fill="${MINT}"/><text x="640" y="510" text-anchor="middle" font-size="28" font-weight="800" fill="${GD}">box: lerobot</text></g>`;
+  const dp=ease(seg(p,.3,.55)); out+=`<g transform="translate(0 ${lerp(-200,0,dp)})" opacity="${seg(p,.28,.35)}"><rect x="550" y="340" width="180" height="100" rx="14" fill="#fff" stroke="${G}" stroke-width="4"/><text x="640" y="400" text-anchor="middle" font-size="26" font-weight="700" fill="${INK}">Python 3.10</text></g>`;
+  if(p>.62){const pr=seg(p,.62,.75);const s1='$',s2='(lerobot) $';out+=`<rect x="380" y="140" width="520" height="70" rx="12" fill="${INK}"/><text class="mono" x="410" y="186" font-size="28" fill="${pr>.5?'#7CE39A':'#fff'}">${pr>.5?s2:s1}</text>${pr>.5?`<text x="920" y="186" font-size="22" font-weight="700" fill="${GD}">← you are inside!</text>`:''}`}
+  return out};
+S.download=(p,prm,t)=>{let out=`<g transform="translate(270 200)"><path d="M -110 40 a 60 60 0 0 1 40 -95 a 80 80 0 0 1 150 10 a 55 55 0 0 1 30 85 z" fill="${MINT2}" stroke="${G}" stroke-width="4"/><text x="0" y="10" text-anchor="middle" font-size="22" font-weight="700" fill="${GD}">GitHub</text><text x="0" y="38" text-anchor="middle" font-size="18" fill="${MUTED}">lerobot</text></g>`;
+  const fo=p>.8; out+=`<path d="M 850 360 L 850 520 L 1110 520 L 1110 380 L 990 380 L 970 360 Z" fill="${fo?'#FFF1E3':'#FFE9B8'}" stroke="#C98A1C" stroke-width="4"/><text x="980" y="560" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">lerobot/</text>`;
+  for(let i=0;i<8;i++){const fp=ease(seg(p,.08+i*.07,.4+i*.07));if(fp<=0||fp>=1)continue;const x=lerp(330,960,fp),y=lerp(230,440,fp)-Math.sin(fp*Math.PI)*120;out+=`<g transform="translate(${x} ${y})"><rect x="-16" y="-20" width="32" height="40" rx="4" fill="#fff" stroke="${G}" stroke-width="3"/><line x1="-8" y1="-6" x2="8" y2="-6" stroke="${ARM}" stroke-width="3"/><line x1="-8" y1="4" x2="8" y2="4" stroke="${ARM}" stroke-width="3"/></g>`}
+  if(p>.78)out+=`<rect x="420" y="450" width="330" height="64" rx="12" fill="${INK}"/><text class="mono" x="444" y="492" font-size="26" fill="#fff">$ cd lerobot</text>`;
+  return out};
+S.puzzle=(p,prm,t)=>{const labels=prm.labels||['LeRobot','feetech','motors'];let out='';
+  labels.forEach((l,i)=>{const from=[-400,0,400][i];const mp=ease(seg(p,.05+i*.12,.4+i*.12));const x=430+i*210+from*(1-mp);
+    out+=`<g transform="translate(${x} ${300+(1-mp)*(i===1?-140:80)})"><rect x="0" y="0" width="210" height="130" rx="14" fill="${i===1?'#fff':MINT2}" stroke="${G}" stroke-width="4"/>${i<2?`<circle cx="210" cy="65" r="20" fill="${i===1?'#fff':MINT2}" stroke="${G}" stroke-width="4"/>`:''}<text x="105" y="74" text-anchor="middle" font-size="24" font-weight="700" fill="${INK}">${l}</text></g>`});
+  if(p>.72){const cp=back(seg(p,.72,.86));out+=`<g transform="translate(640 220) scale(${cp})"><circle r="46" fill="${G}"/><path d="M -20 0 l 14 15 l 28 -30" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="640" y="520" text-anchor="middle" font-size="28" font-weight="700" fill="${GD}" opacity="${cp}">${esc(prm.done||'Installed, no errors')}</text>`}
+  return out};
+S.camera=(p,prm,t)=>{let out=`<g transform="translate(240 330)"><rect x="-90" y="-60" width="180" height="120" rx="18" fill="#fff" stroke="${G}" stroke-width="5"/><circle r="38" fill="${MINT2}" stroke="${G}" stroke-width="5"/><circle r="14" fill="${G}"/><rect x="-60" y="-80" width="50" height="22" rx="6" fill="${G}"/></g>`;
+  const n=Math.floor(seg(p,.1,.6)*7);for(let i=0;i<n;i++){out+=`<rect x="${380+i*70}" y="290" width="58" height="80" rx="6" fill="${MINT}" stroke="${G}" stroke-width="3"/><circle cx="${409+i*70}" cy="330" r="${10+4*Math.sin(i)}" fill="${ARM}"/>`}
+  if(p>.6){const fp=back(seg(p,.6,.75));out+=`<g transform="translate(1000 330) scale(${fp})"><rect x="-70" y="-90" width="140" height="180" rx="14" fill="#fff" stroke="${G}" stroke-width="5"/><path d="M -18 -26 L 26 0 L -18 26 Z" fill="${G}"/><text x="0" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}">video.mp4</text></g><text x="640" y="480" text-anchor="middle" font-size="26" font-weight="700" fill="${GD}" opacity="${fp}">ffmpeg turns pictures into a video</text>`}
+  return out};
+S.check=(p,prm,t)=>{const cp=seg(p,.1,.5);let out=`<circle cx="640" cy="290" r="110" fill="${MINT2}"/><circle cx="640" cy="290" r="110" fill="none" stroke="${G}" stroke-width="10" stroke-dasharray="${2*Math.PI*110}" stroke-dashoffset="${2*Math.PI*110*(1-cp)}" transform="rotate(-90 640 290)"/><path d="M 590 292 l 36 38 l 70 -80" stroke="${G}" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="200" stroke-dashoffset="${200*(1-seg(p,.4,.65))}"/>`;
+  out+=`<text x="640" y="480" text-anchor="middle" font-size="34" font-weight="800" fill="${GD}" opacity="${seg(p,.55,.7)}">${esc(prm.text||'Done!')}</text>`;return out};
+// arm scenes
+S.arm=(p,prm,t)=>{const mode=prm.mode; let out=''; const j=prm.joint??-1;
+  if(mode==='swing'){const a=poseSwing(j,t,22);const r=arm({x:640,y:520,s:1.25,a,hl:j,t});out+=r.svg;out+=`<rect x="860" y="130" width="300" height="70" rx="35" fill="#fff" stroke="${LINE}" stroke-width="3"/><text x="1010" y="175" text-anchor="middle" font-size="24" font-weight="700" fill="${ORANGE}">${JOINTS[j]}</text>`;
+    if(prm.angle)out+=`<rect x="120" y="130" width="260" height="110" rx="16" fill="${INK}"/><text x="250" y="172" text-anchor="middle" font-size="18" fill="#9CCFA8">motor position</text><text class="mono" x="250" y="218" text-anchor="middle" font-size="36" fill="#7CE39A">${Math.round(2048+Math.sin(t*2.4)*600)}</text>`}
+  if(mode==='build'){const parts=prm.upto??5;const dp=ease(seg(p,.1,.6));const r=arm({x:640,y:520,s:1.25,parts,dropPart:parts,drop:dp,hl:dp>=1?parts:-1,t});out+=r.svg;
+    out+=`<text x="1080" y="170" text-anchor="middle" font-size="26" font-weight="800" fill="${GD}">Motor ${parts+1}</text><text x="1080" y="205" text-anchor="middle" font-size="20" fill="${MUTED}">${JOINTS[parts]}</text>`}
+  if(mode==='buildall'){const parts=Math.min(5,Math.floor(p*6.2));const dp=ease((p*6.2)%1);const r=arm({x:640,y:520,s:1.25,parts,dropPart:parts,drop:p>.97?1:dp,t});out+=r.svg;out+=`<text x="1040" y="170" text-anchor="middle" font-size="26" font-weight="800" fill="${GD}">Motor ${parts+1} of 6</text><text x="1040" y="205" text-anchor="middle" font-size="20" fill="${MUTED}">${JOINTS[parts]}</text>`}
+  if(mode==='screws'){const parts=j;const r=arm({x:640,y:520,s:1.25,parts,hl:-1,t});out+=r.svg;const pt=r.J[Math.min(j,3)]||r.P4;const c=j===0?[640,505]:pt;
+    for(let i=0;i<4;i++){const sp=seg(p,.15+i*.15,.3+i*.15);const ang=i*90+45;const sx=c[0]+Math.cos(rad(ang))*34,sy=c[1]+Math.sin(rad(ang))*34;out+=`<g transform="translate(${sx} ${sy}) rotate(${sp*360})"><circle r="9" fill="${sp>=1?G:'#fff'}" stroke="${G}" stroke-width="3"/><line x1="-5" y1="0" x2="5" y2="0" stroke="${sp>=1?'#fff':G}" stroke-width="3"/></g>`}
+    const sd=seg(p,.1,.8);out+=`<g transform="translate(${c[0]+90} ${c[1]-90}) rotate(${sd*720} 0 0)"><rect x="-6" y="-40" width="12" height="60" rx="4" fill="${INK}"/><rect x="-14" y="-80" width="28" height="44" rx="8" fill="${ORANGE}"/></g><text x="1060" y="170" text-anchor="middle" font-size="24" font-weight="700" fill="${GD}">Tighten gently</text>`}
+  if(mode==='clamp'){const r=arm({x:640,y:470,s:1.15,parts:0,t});out+=`<rect x="420" y="470" width="440" height="30" rx="6" fill="#C9B08A"/><rect x="400" y="500" width="480" height="80" fill="#E3D2B5"/>`+r.svg;const cp=ease(seg(p,.2,.6));out+=`<g transform="translate(0 ${(1-cp)*60})"><path d="M 560 440 L 520 440 L 520 540 L 580 540" stroke="${G}" stroke-width="12" fill="none" stroke-linecap="round"/><rect x="565" y="${530-cp*20}" width="16" height="36" fill="${G}"/></g>`;if(p>.65)out+=`<text x="640" y="200" text-anchor="middle" font-size="30" font-weight="700" fill="${GD}">Clamped to the table ✓</text>`}
+  if(mode==='cable'){const r=arm({x:640,y:520,s:1.25,parts:j,hl:-1,t});out+=r.svg;const A=r.J[j-1],B=r.J[j];const cp=seg(p,.15,.7);out+=`<path d="M ${A[0]+18} ${A[1]} Q ${(A[0]+B[0])/2+60} ${(A[1]+B[1])/2} ${B[0]+18} ${B[1]}" stroke="${INK}" stroke-width="6" fill="none" stroke-dasharray="600" stroke-dashoffset="${600*(1-cp)}"/>`;if(p>.7)out+=`<text x="1060" y="170" text-anchor="middle" font-size="24" font-weight="700" fill="${GD}">Cable: motor ${j} → motor ${j+1}</text>`}
+  if(mode==='middle'){const from=[0,40,20,30,0,5],to=[0,0,90,0,0,10];const mp=ease(seg(p,.1,.6));const a=from.map((f,i)=>lerp(f,to[i],mp));out+=`<path d="M 640 432 L 640 245 L 810 245" stroke="${ORANGE}" stroke-width="4" stroke-dasharray="12 10" fill="none" opacity="${seg(p,.0,.2)}"/>`;out+=arm({x:640,y:520,s:1.25,a,t}).svg;if(p>.65)out+=`<text x="1030" y="170" text-anchor="middle" font-size="26" font-weight="700" fill="${GD}">Middle pose ✓</text><text x="1030" y="205" text-anchor="middle" font-size="20" fill="${MUTED}">then press Enter</text>`}
+  if(mode==='sweep'){const k=Math.min(5,Math.floor(p*6));const lp=(p*6)%1;const a=[0,0,90,0,0,10];const w=Math.sin(lp*Math.PI*2);if(k===0)a[0]=w*45;if(k===1)a[1]=w*35;if(k===2)a[2]=90+w*40;if(k===3)a[3]=w*50;if(k===4)a[4]=lp*360;if(k===5)a[5]=25+w*25;out+=arm({x:520,y:520,s:1.15,a,hl:k,t}).svg;
+    out+=`<rect x="830" y="110" width="360" height="${60+6*52}" rx="16" fill="${INK}"/><text xml:space="preserve" class="mono" x="850" y="148" font-size="17" fill="#9CCFA8">NAME          MIN   MAX</text>`;['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper'].forEach((n,i)=>{const done=i<k,cur=i===k;const ext=done?1:cur?Math.max(.15,Math.abs(Math.sin(lp*Math.PI))*(lp)):0;out+=`<text xml:space="preserve" class="mono" x="850" y="${190+i*48}" font-size="17" fill="${cur?'#FFB15E':done?'#7CE39A':'#6E8A76'}">${n.padEnd(13,' ')} ${String(Math.round(2048-900*ext)).padStart(4,' ')}  ${String(Math.round(2048+900*ext)).padStart(4,' ')}</text>`})}
+  if(mode==='mirror'){const ph=t*1.6;const lead=[Math.sin(ph)*30,10+Math.sin(ph*.8)*20,80+Math.sin(ph*1.1)*25,-10+Math.sin(ph*1.3)*20,0,22+Math.sin(ph*2)*20];const lag=[Math.sin(ph-.25)*30,10+Math.sin((ph-.25)*.8)*20,80+Math.sin((ph-.25)*1.1)*25,-10+Math.sin((ph-.25)*1.3)*20,0,22+Math.sin((ph-.25)*2)*20];
+    const r1=arm({x:330,y:520,s:1.05,a:lead,color:'#C7E6CF',label:'Leader (you move it)',t});const r2=arm({x:900,y:520,s:1.05,a:lag,label:'Follower (copies you)',t});out+=r1.svg+r2.svg;
+    out+=`<g transform="translate(${r1.P4[0]-10} ${r1.P4[1]-30})"><path d="M -18 0 q 0 -30 18 -30 q 18 0 18 30 l 0 26 l -36 0 z" fill="#F3C9A5" stroke="#B9875F" stroke-width="3"/></g>`;
+    out+=`<path d="M 520 200 L 720 200" stroke="${G}" stroke-width="5" stroke-dasharray="10 10" stroke-dashoffset="${-t*40}"/><path d="M 720 200 l -16 -10 l 0 20 z" fill="${G}"/>`;
+    if(prm.grip&&p>.4){out+=`<text x="640" y="160" text-anchor="middle" font-size="26" font-weight="700" fill="${ORANGE}">Squeeze trigger → gripper closes</text>`}}
+  if(mode==='grip'){const sq=(Math.sin(t*2.5)+1)/2;out+=`<g transform="translate(470 320)"><rect x="-40" y="-120" width="80" height="240" rx="36" fill="${ARM}"/><rect x="40" y="${-20}" width="${30-sq*14}" height="90" rx="12" fill="${G}"/><text x="0" y="170" text-anchor="middle" font-size="22" font-weight="700" fill="${GD}">handle + trigger</text></g>`;
+    out+=`<g transform="translate(820 320)"><line x1="0" y1="-60" x2="0" y2="0" stroke="${ARM}" stroke-width="20" stroke-linecap="round"/><line x1="0" y1="0" x2="${-10-sq*0}" y2="${80}" stroke="${ARM}" stroke-width="14" stroke-linecap="round" transform="rotate(${30-sq*25})"/><line x1="0" y1="0" x2="10" y2="80" stroke="${ARM}" stroke-width="14" stroke-linecap="round" transform="rotate(${-30+sq*25})"/><text x="0" y="170" text-anchor="middle" font-size="22" font-weight="700" fill="${GD}">follower gripper</text></g><path d="M 560 320 L 720 320" stroke="${G}" stroke-width="5" stroke-dasharray="10 10" stroke-dashoffset="${-t*40}"/>`}
+  if(mode==='twoarms'){out+=arm({x:400,y:520,s:1.05,color:'#C7E6CF',label:'Leader',t}).svg+arm({x:880,y:520,s:1.05,label:'Follower',t}).svg;}
+  return out};
+S.text=(p,prm,t)=>{const tp=seg(p,.05,.3);const lines=wrapText(prm.big,34);return lines.map((l,i)=>`<text x="640" y="${300+i*56-(lines.length-1)*28}" text-anchor="middle" font-size="44" font-weight="800" fill="${GD}" opacity="${tp}">${esc(l)}</text>`).join('')};
+
+function frame(t){
+  const sc=SPEC.scenes; const total=TITLE+sc.length*SCENE+END;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#fff"/>`;
+  svg+=`<rect x="40" y="22" width="44" height="44" rx="12" fill="${MINT2}"/><path d="M52 58h18M60 58v-7M60 51l9-11M69 40l6 8" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round"/><text x="96" y="52" font-size="22" font-weight="800" fill="${INK}">SO-101 Starter</text><text x="1240" y="52" text-anchor="end" font-size="18" font-weight="600" fill="${MUTED}">${esc(SPEC.tag)}</text>`;
+  if(t<TITLE){const a=seg(t,0,.6);svg+=`<rect x="40" y="86" width="1200" height="600" rx="28" fill="${SOFT}"/><g opacity="${a}" transform="translate(0 ${(1-ease(a))*20})"><rect x="${640-150}" y="230" width="300" height="44" rx="22" fill="${MINT2}"/><text x="640" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="${GD}">Animated explainer</text>${wrapText(SPEC.title,32).map((l,i)=>`<text x="640" y="${350+i*64}" text-anchor="middle" font-size="54" font-weight="800" fill="${INK}">${esc(l)}</text>`).join('')}</g>`;
+    svg+=arm({x:990,y:680,s:.8,color:'#CDEBD5',a:[0,10+Math.sin(t*2)*8,80,-10,0,20],t}).svg;
+  } else if(t<TITLE+sc.length*SCENE){
+    const i=Math.floor((t-TITLE)/SCENE), lt=(t-TITLE)-i*SCENE, p=lt/SCENE; const s=sc[i];
+    const fade=Math.min(seg(lt,0,.35),1-seg(lt,SCENE-.25,SCENE));
+    svg+=`<rect x="40" y="86" width="1200" height="510" rx="28" fill="${SOFT}"/>`;
+    svg+=`<g opacity="${fade}"><svg x="0" y="0" width="1280" height="600" viewBox="0 0 1280 600" overflow="hidden"><g transform="translate(0 -6) scale(1 1)">${(S[s.type]||S.text)(p,s,t)}</g></svg></g>`;
+    svg+=`<circle cx="76" cy="650" r="24" fill="${G}"/><text x="76" y="659" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${i+1}</text>`;
+    const cl=wrapText(s.caption,62); svg+=cl.map((l,k)=>`<text x="120" y="${(cl.length>1?640:659)+k*34}" font-size="${cl.length>1?26:30}" font-weight="600" fill="${INK}" opacity="${seg(lt,.1,.5)}">${esc(l)}</text>`).join('');
+    for(let k=0;k<sc.length;k++){const w=1200/sc.length-10;const fill=k<i?1:k===i?p:0;svg+=`<rect x="${40+k*(w+10)}" y="702" width="${w}" height="6" rx="3" fill="${LINE}"/><rect x="${40+k*(w+10)}" y="702" width="${w*fill}" height="6" rx="3" fill="${G}"/>`}
+  } else {const lt=t-TITLE-sc.length*SCENE;const a=seg(lt,0,.5);svg+=`<rect x="40" y="86" width="1200" height="600" rx="28" fill="${SOFT}"/><g opacity="${a}"><circle cx="640" cy="300" r="56" fill="${G}"/><path d="M 614 302 l 18 19 l 36 -40" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="640" y="430" text-anchor="middle" font-size="40" font-weight="800" fill="${INK}">${esc(SPEC.end||'You’ve got it!')}</text><text x="640" y="480" text-anchor="middle" font-size="22" fill="${MUTED}">${esc(SPEC.next||'')}</text></g>`}
+  svg+='</svg>'; document.getElementById('root').innerHTML=svg;
+}
+window.setup=(spec)=>{SPEC=spec;return TITLE+spec.scenes.length*SCENE+END};
+window.frame=frame;
+</script></body></html>

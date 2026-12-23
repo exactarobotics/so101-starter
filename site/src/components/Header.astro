@@ -1,0 +1,33 @@
+---
+import { nav, type NavKey } from '../data/site';
+import HelperStatus from './islands/HelperStatus';
+import OsSwitch from './islands/OsSwitch';
+interface Props { active: NavKey }
+const { active } = Astro.props;
+---
+<div class="border-b border-line bg-mint px-5 py-2"><OsSwitch client:only="react" /></div>
+<header class="z-30 border-b md:sticky md:top-0 border-line-2 bg-white/95 backdrop-blur">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-4 md:px-8">
+    <a href="/" class="flex items-center gap-2.5 text-ink no-underline hover:text-ink">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-mint-2">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#237A3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h10"/><path d="M9 21v-4"/><circle cx="9" cy="15" r="2"/><path d="M10.5 13.5 15 8"/><circle cx="16" cy="7" r="2"/><path d="M17.5 8.5 20 12"/><path d="M19 13l2 1"/></svg>
+      </span>
+      <span class="font-display text-[19px] font-bold">SO-101 Starter</span>
+    </a>
+    <div class="flex min-w-0 flex-wrap items-center gap-3">
+      <nav aria-label="Guide steps" class="-mx-1 flex gap-1 overflow-x-auto px-1">
+        {nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.key === active ? 'page' : undefined}
+            class:list={[
+              'whitespace-nowrap rounded-full px-3.5 py-2 text-[15px] font-medium no-underline transition',
+              item.key === active ? 'bg-mint-2 text-brand-dark' : 'text-muted-2 hover:bg-soft hover:text-brand-dark',
+            ]}
+          >{item.label}</a>
+        ))}
+      </nav>
+      <HelperStatus client:only="react" />
+    </div>
+  </div>
+</header>

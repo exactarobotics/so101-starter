@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Callout from '../components/Callout.astro';
+import HelperStatus from '../components/islands/HelperStatus';
+
+const pre = 'm-0 overflow-x-auto rounded-xl border border-code-line bg-code px-4 py-3 font-mono text-[14px] text-brand-dark';
+---
+<BaseLayout title="Run commands from the website" active="run" description="Start the website on the arm's computer so the green Run buttons work, on Windows, macOS and Linux.">
+  <section class="border-b border-line-2 bg-soft">
+    <div class="mx-auto flex max-w-[900px] flex-col gap-4 px-5 py-14 md:px-8">
+      <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Windows · macOS · Linux</span>
+      <h1 class="text-[36px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[46px]">Make the green Run buttons work</h1>
+      <p class="text-lg leading-relaxed text-muted-2">Start this website <strong>on the computer the arm is plugged into</strong>. Then every Run button, including teleoperation and the Simple tasks, runs right there and shows its output on the page. Nothing else to install. If the website runs somewhere else, Run copies the command for you to paste.</p>
+      <div class="flex flex-wrap items-center gap-3"><HelperStatus client:only="react" /></div>
+    </div>
+  </section>
+  <div class="mx-auto flex max-w-[900px] flex-col gap-8 px-5 pt-12 md:px-8">
+    <section class="flex flex-col gap-4">
+      <h2 class="text-[26px] font-bold">Once: install Node.js</h2>
+      <p class="text-base leading-relaxed text-muted-2">Download the <strong>LTS</strong> version (22 or newer) from nodejs.org and install it. On Windows, use the normal installer and keep the default options.</p>
+    </section>
+    <section class="flex flex-col gap-4">
+      <h2 class="text-[26px] font-bold">Every time: start the website</h2>
+      <p class="text-base leading-relaxed text-muted-2">Open a terminal in the <code class="inline-code">so101-starter/site</code> folder. On Windows: open the folder in File Explorer, click the address bar, type <code class="inline-code">cmd</code> and press Enter. Then type:</p>
+      <pre class={pre}>npm install
+npm start</pre>
+      <p class="text-base leading-relaxed text-muted-2"><code class="inline-code">npm install</code> is only needed the first time. When it says <em>SO-101 Starter is running</em>, open <strong>http://localhost:4321</strong> in Chrome, Edge or Firefox. The dot at the top turns green: <em>Run button ready</em>. Keep that window open; press <strong>Ctrl+C</strong> in it to stop the website.</p>
+    </section>
+    <section class="flex flex-col gap-4">
+      <h2 class="text-[26px] font-bold">How it keeps you safe</h2>
+      <ul class="m-0 flex list-disc flex-col gap-2 pl-5 text-base leading-relaxed text-muted-2">
+        <li>It can only run the commands shown in this guide, and checks every value you type (ports, names, angles) before running.</li>
+        <li>It only answers this website opened on this same computer. Other websites, and other computers on the network, are refused.</li>
+        <li>Every command starts in the <code class="inline-code">lerobot</code> environment automatically. <strong>Stop</strong> or Ctrl+C in the output box ends it.</li>
+      </ul>
+    </section>
+    <Callout title="Still says “Run: copy only”?" tone="warn">
+      <p>Check the address bar says <strong>localhost</strong> (not a web address) and that the window where you typed <code>npm start</code> is still open. On Windows, if a command says <em>conda was not found</em>, install Miniforge (Installation step 2), then close that window and run <code>npm start</code> again.</p>
+    </Callout>
+  </div>
+</BaseLayout>

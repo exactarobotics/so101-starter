@@ -1,0 +1,28 @@
+---
+import VideoPlayer from './VideoPlayer.astro';
+interface Props {
+  badge: string;
+  title: string;
+  intro: string;
+  video: { name: string; label: string; caption: string };
+  chips?: string[];
+}
+const { badge, title, intro, video, chips = [] } = Astro.props;
+---
+<section class="border-b border-line-2 bg-soft">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-14 md:px-8">
+    <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
+      <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">{badge}</span>
+      <h1 class="text-[36px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[48px]">{title}</h1>
+      <p class="text-lg leading-relaxed text-muted-2" set:html={intro} />
+      {chips.length > 0 && (
+        <div class="flex flex-wrap gap-2">
+          {chips.map((c) => <span class="rounded-full border border-line bg-white px-3 py-1 text-sm font-medium text-muted-2">{c}</span>)}
+        </div>
+      )}
+    </div>
+    <div class="min-w-0 flex-[1_1_460px]">
+      <VideoPlayer {...video} size="lg" />
+    </div>
+  </div>
+</section>

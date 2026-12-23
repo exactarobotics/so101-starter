@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NextPrev from '../../components/NextPrev.astro';
+import TaskCover from '../../components/TaskCover.astro';
+import CommandBlock from '../../components/islands/CommandBlock';
+import StopMotors from '../../components/islands/StopMotors';
+import RotateBuilder from '../../components/islands/RotateBuilder';
+import TwoMotorBuilder from '../../components/islands/TwoMotorBuilder';
+import TaskOptions from '../../components/islands/TaskOptions';
+import SetupSettings from '../../components/islands/SetupSettings';
+import { TASKS, LEVELS, type Task } from '../../data/tasks';
+
+export function getStaticPaths() {
+  return TASKS.map((task) => ({ params: { slug: task.slug }, props: { task } }));
+}
+const { task } = Astro.props as { task: Task };
+const i = TASKS.indexOf(task);
+const prev = i > 0 ? { href: `/tasks/${TASKS[i - 1].slug}/`, label: `← Task ${i}` } : { href: '/tasks/', label: '← All tasks' };
+const next = i < TASKS.length - 1 ? { href: `/tasks/${TASKS[i + 1].slug}/`, label: `Next: Task ${i + 2} →` } : { href: '/tasks/', label: 'Back to all tasks' };
+const level = LEVELS[task.level];
+const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#237A3F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+// The builders already use numbers 1–4 (rotate) or A, B, 3 (two motors).
+const offset = task.builder === 'rotate' ? 4 : task.builder === 'two' ? 3 : 0;
+---
+<BaseLayout title={`Task ${task.n} · ${task.title}`} active="tasks" description={task.short}>
+  <section class="border-b border-line-2 bg-soft">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-12 md:px-8">
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4">
+        <nav aria-label="Breadcrumb" class="text-sm text-muted"><a href="/tasks/">Simple tasks</a> / {level.name}</nav>
+        <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Task {task.n} of {TASKS.length} · {task.motors} · about {task.minutes} min</span>
+        <h1 class="text-[34px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[44px]">{task.title}</h1>
+        <p class="text-lg leading-relaxed text-muted-2" set:html={task.intro} />
+        <div class="rounded-2xl border border-line bg-white p-4.5">
+          <strong class="font-display text-[15px]">You will learn</strong>
+          <ul class="mt-2 flex flex-col gap-1.5">
+            {task.learn.map((l) => <li class="flex items-start gap-2 text-[15px] text-muted-2"><span class="mt-0.5" set:html={check} />{l}</li>)}
+          </ul>
+        </div>
+      </div>
+      <div class="min-w-0 flex-[1_1_460px]">
+        <TaskCover n={task.n} label={task.cover.label} caption={task.cover.caption} />
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 pt-10 pb-6 md:px-8">
+    <StopMotors client:load />
+
+    {task.builder === 'rotate' && <RotateBuilder client:load />}
+    {task.builder === 'two' && <TwoMotorBuilder client:load />}
+
+    {task.steps.map((s, k) => (
+      <section class="flex flex-wrap items-start gap-x-6 gap-y-4 border-b border-line-2 pb-8 last:border-b-0">
+        <span class="flex h-11 w-11 flex-[0_0_44px] items-center justify-center rounded-full bg-brand text-lg font-bold text-white">{k + 1 + offset}</span>
+        <div class="flex min-w-0 max-w-[860px] flex-[1_1_0] flex-col gap-3">
+          <h2 class="pt-1.5 text-[24px] font-bold leading-tight">{s.title}</h2>
+          <p class="text-[16px] leading-relaxed text-muted-2" set:html={s.text} />
+          {s.settings && <SetupSettings client:visible fields={s.settings} />}
+          {s.controls && <TaskOptions client:visible controls={s.controls} />}
+          <CommandBlock client:visible command={s.command} />
+        </div>
+      </section>
+    ))}
+
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="rounded-2xl border border-line bg-white p-5">
+        <h2 class="font-display text-xl font-bold">Try this</h2>
+        <ol class="mt-3 flex flex-col gap-2.5">
+          {task.tryThis.map((t, k) => (
+            <li class="flex gap-3 text-[15px] leading-normal text-muted-2"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-mint-2 text-[13px] font-bold text-brand-dark">{k + 1}</span><span set:html={t} /></li>
+          ))}
+        </ol>
+      </div>
+      <div class="rounded-2xl border border-line bg-soft p-5">
+        <h2 class="font-display text-xl font-bold">What just happened?</h2>
+        <p class="mt-3 text-[15px] leading-relaxed text-muted-2" set:html={task.whatHappened} />
+      </div>
+    </div>
+  </div>
+  <NextPrev prev={prev} next={next} />
+</BaseLayout>

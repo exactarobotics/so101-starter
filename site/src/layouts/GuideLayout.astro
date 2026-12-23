@@ -1,0 +1,15 @@
+---
+// Layout for the step pages written in MDX (src/pages/*.mdx).
+// Frontmatter: title, active, badge, intro, video {name,label,caption}, prev, next
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import NextPrev from '../components/NextPrev.astro';
+const { frontmatter } = Astro.props;
+---
+<BaseLayout title={frontmatter.title} active={frontmatter.active} description={frontmatter.intro}>
+  <PageHero badge={frontmatter.badge} title={frontmatter.heading ?? frontmatter.title} intro={frontmatter.intro} video={frontmatter.video} chips={frontmatter.chips} />
+  <div class="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 pt-14 pb-6 md:px-8">
+    <slot />
+  </div>
+  <NextPrev prev={frontmatter.prev} next={frontmatter.next} />
+</BaseLayout>

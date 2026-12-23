@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "so101-task"
+version = "1.0.0"
+description = "Small, safe experiments for the SO-101 follower arm (SO-101 Starter guide)"
+requires-python = ">=3.10"
+# LeRobot itself is installed in step 1 of the guide (pip install -e ".[feetech]").
+
+[project.scripts]
+so101-task = "so101_task:main"
+
+[tool.setuptools]
+py-modules = ["so101_task"]

@@ -1,0 +1,17 @@
+---
+interface Props { title: string; tone?: 'tip' | 'warn' | 'info' }
+const { title, tone = 'tip' } = Astro.props;
+const styles = {
+  tip: 'border-line bg-soft',
+  info: 'border-line bg-white',
+  warn: 'border-[#F0D9A8] bg-[#FFF9EC]',
+};
+const icon = { tip: '💡', info: 'ℹ️', warn: '⚠️' }[tone];
+---
+<aside class:list={['flex flex-1 basis-[320px] gap-3.5 rounded-2xl border px-5 py-4.5', styles[tone]]}>
+  <span class="text-xl leading-7" aria-hidden="true">{icon}</span>
+  <div class="prose-step flex min-w-0 flex-col gap-1.5">
+    <strong class="font-display text-[17px] text-ink">{title}</strong>
+    <slot />
+  </div>
+</aside>

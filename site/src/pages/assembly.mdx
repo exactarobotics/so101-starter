@@ -1,0 +1,81 @@
+---
+layout: ../layouts/GuideLayout.astro
+title: Motor assembly
+heading: Put the arm together, joint by joint
+active: assembly
+badge: Step 4 of 5 · Easy task
+intro: "You build from the bottom up: base first, gripper last. Watch each short video, then copy what you see. Build the <strong>follower</strong> first; the leader is almost the same."
+video: { name: "04-assembly/00-full-assembly-overview", label: "Full assembly overview", caption: "The whole follower arm coming together in one animation, piece by piece." }
+prev: { href: "/motor-ids/", label: "← Motor IDs" }
+next: { href: "/calibration/", label: "Next: Calibration →" }
+---
+import Step from '../components/Step.astro';
+import Callout from '../components/Callout.astro';
+import Row from '../components/Row.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+<Row>
+<Callout title="Before you start" tone="info">
+
+- All motors have their ID labels from step 3
+- 3D-printed parts are cleaned of support plastic
+- Screwdriver and screws are laid out on the table
+
+</Callout>
+<Callout title="Three golden rules">
+
+- Put each motor in its joint: ID 1 at the base … ID 6 at the gripper
+- Route each cable before you close a part
+- Tighten screws gently: plastic cracks
+
+</Callout>
+</Row>
+
+<h2 class="pt-6 text-[30px] font-bold">Follower arm: six joints</h2>
+
+<Step level={3} layout="below" n={1} kicker="Joint 1 of 6 · Motor 1" title="Base (shoulder pan)" video={{ name: "04-assembly/01-joint-1-base", label: "Joint 1 · Base (shoulder pan)", scenes: ["Motor 1 drops into the base", "Screws fix it in place", "The base is clamped to the table"] }}>
+
+Place motor 1 in the base, fix it with screws, and attach the base to the table with a clamp.
+
+</Step>
+
+<Step level={3} layout="below" n={2} kicker="Joint 2 of 6 · Motor 2" title="Shoulder lift" video={{ name: "04-assembly/02-joint-2-shoulder-lift", label: "Joint 2 · Shoulder lift", scenes: ["Motor 2 slides into the shoulder part", "The shoulder joins motor 1's horn", "The shoulder turns left and right"] }}>
+
+Mount motor 2 on the shoulder part, then join it to motor 1's horn so the shoulder can turn.
+
+</Step>
+
+<Step level={3} layout="below" n={3} kicker="Joint 3 of 6 · Motor 3" title="Elbow flex" video={{ name: "04-assembly/03-joint-3-elbow-flex", label: "Joint 3 · Elbow flex", scenes: ["The upper arm is attached", "Motor 3 is fixed at the elbow", "A cable links motor 2 to motor 3"] }}>
+
+Add the upper arm and motor 3 at the elbow. Connect the cable from motor 2 to motor 3.
+
+</Step>
+
+<Step level={3} layout="below" n={4} kicker="Joint 4 of 6 · Motor 4" title="Wrist flex" video={{ name: "04-assembly/04-joint-4-wrist-flex", label: "Joint 4 · Wrist flex", scenes: ["The forearm connects to the elbow", "Motor 4 is fixed at the wrist", "The wrist tilts up and down"] }}>
+
+Attach the forearm and motor 4, which tilts the wrist up and down.
+
+</Step>
+
+<Step level={3} layout="below" n={5} kicker="Joint 5 of 6 · Motor 5" title="Wrist roll" video={{ name: "04-assembly/05-joint-5-wrist-roll", label: "Joint 5 · Wrist roll", scenes: ["Motor 5 is fitted for the twist", "The cable is left slightly loose", "The hand twists freely"] }}>
+
+Fit motor 5 so the hand can twist. Leave the cable a little loose so it can turn freely.
+
+</Step>
+
+<Step level={3} layout="below" n={6} kicker="Joint 6 of 6 · Motor 6" title="Gripper" video={{ name: "04-assembly/06-joint-6-gripper", label: "Joint 6 · Gripper", scenes: ["Motor 6 goes into the gripper", "The moving jaw is screwed on", "The board's cable plugs into motor 1"] }}>
+
+Install motor 6 in the gripper and screw on the moving jaw. Last, connect the board to motor 1.
+
+</Step>
+
+<section class="flex flex-wrap items-center gap-10 rounded-[20px] border border-line bg-soft p-7">
+  <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
+    <h2 class="text-[26px] font-bold">Leader arm: what's different</h2>
+    <p class="text-base leading-relaxed text-muted-2">Build it in the same order with the leader's motors, checking the gear ratios from step 3. Instead of a gripper jaw, the leader has a <strong>handle and a trigger</strong>: you hold the handle and squeeze the trigger to close the follower's gripper.</p>
+    <a href="/motor-ids/#gears" class="font-semibold">Check the leader gear table →</a>
+  </div>
+  <div class="min-w-0 flex-[1_1_420px]">
+    <VideoPlayer name="04-assembly/07-leader-handle-and-trigger" label="Leader handle and trigger" caption="Fitting the handle and trigger on the leader arm." />
+  </div>
+</section>

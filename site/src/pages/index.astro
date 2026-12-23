@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+
+const path = [
+  { n: 1, href: '/install/', title: 'Installation', text: 'Set up Python and install LeRobot on your computer.' },
+  { n: 2, href: '/find-port/', title: 'Find the USB port', text: "Find the name your computer gives each arm's board." },
+  { n: 3, href: '/motor-ids/', title: 'Motor IDs', text: 'Give each of the 6 motors its own number, 1 to 6.' },
+  { n: 4, href: '/assembly/', title: 'Assembly', text: 'Build the arm joint by joint, from the base up.' },
+  { n: 5, href: '/calibration/', title: 'Calibration', text: 'Show the arm its middle and limits, then move it.' },
+];
+const hardware = [
+  'The 3D-printed parts for two arms: a leader (you move it) and a follower (it copies you)',
+  '12 Feetech STS3215 servo motors, 6 for each arm',
+  '2 motor control boards (one per arm)',
+  '2 power supplies that match your motors (5 V or 12 V version)',
+  '2 USB-C cables, a small screwdriver set and 2 table clamps',
+];
+const software = [
+  'A computer running Linux, macOS or Windows',
+  'An internet connection to download LeRobot',
+  'The Terminal app: the window where you type commands',
+  'About an hour of patience for the first setup',
+];
+const words = [
+  { word: 'Terminal', text: 'A text window where you type commands for the computer.', video: '00-home/02-glossary-terminal' },
+  { word: 'Environment', text: "A private box for LeRobot's tools so they don't mix with other programs.", video: '00-home/03-glossary-environment' },
+  { word: 'Servo motor', text: 'A motor that knows its own angle. Each joint of the arm has one.', video: '00-home/04-glossary-servo-motor' },
+  { word: 'Port', text: 'The name of the USB connection, like /dev/ttyACM0 or COM3.', video: '00-home/05-glossary-port' },
+  { word: 'Calibration', text: "Teaching the arm where each joint's middle and limits are.", video: '00-home/06-glossary-calibration' },
+];
+const check = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#237A3F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+---
+<BaseLayout title="Home" active="home">
+  <section class="border-b border-line-2 bg-soft">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-16 md:px-8">
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
+        <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Beginner guide · LeRobot + SO-101 arm</span>
+        <h1 class="text-[40px] leading-[1.06] font-bold tracking-[-0.025em] md:text-[56px]">Build and wake up your first robot arm</h1>
+        <p class="text-lg leading-relaxed text-muted-2">No robotics experience needed. Follow five small steps: install the software, find your arm's USB port, give every motor its number, put the arm together and teach it where its joints are.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="/install/" class="rounded-full bg-brand px-6 py-3.5 font-semibold text-white no-underline hover:bg-brand-dark hover:text-white">Start with installation</a>
+          <a href="#path" class="rounded-full border border-line bg-white px-6 py-3.5 font-semibold no-underline hover:border-brand">See all steps</a>
+        </div>
+      </div>
+      <div class="min-w-0 flex-[1_1_460px]">
+        <VideoPlayer name="00-home/01-meet-the-so101" label="Meet the SO-101 robot arm" caption="A 1-minute animated tour of the leader arm, the follower arm and how they work together." />
+      </div>
+    </div>
+  </section>
+
+  <section id="path" class="mx-auto flex max-w-[1200px] scroll-mt-24 flex-col gap-6 px-5 pt-16 md:px-8">
+    <div class="flex max-w-[720px] flex-col gap-2">
+      <h2 class="text-[32px] font-bold">Your path, step by step</h2>
+      <p class="text-base leading-relaxed text-muted-2">Do the steps in order. Each page explains what you are doing and why, shows the exact command to type, and has a video so you can watch first.</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {path.map((p) => (
+        <a href={p.href} class="group flex flex-col gap-3 rounded-[18px] border border-line bg-white p-5 text-ink no-underline transition hover:-translate-y-0.5 hover:border-brand hover:text-ink hover:shadow-[0_10px_30px_rgba(35,122,63,0.10)]">
+          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-mint-2 font-bold text-brand-dark group-hover:bg-brand group-hover:text-white">{p.n}</span>
+          <strong class="font-display text-lg">{p.title}</strong>
+          <span class="text-[15px] leading-normal text-muted">{p.text}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-[1200px] px-5 pt-8 md:px-8">
+    <a href="/tasks/" class="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line bg-mint px-6 py-5 text-ink no-underline hover:border-brand hover:text-ink">
+      <span class="flex flex-col gap-1">
+        <span class="text-[13px] font-semibold tracking-wide text-brand uppercase">Step 6 · after calibration</span>
+        <strong class="font-display text-[22px]">Simple tasks: 15 small projects that make the arm move</strong>
+        <span class="text-[15px] text-muted-2">Rotate a motor, wave hello, draw a square, pick up a block. Each one is a command you run from the page.</span>
+      </span>
+      <span class="rounded-full bg-brand px-5 py-3 font-semibold text-white">See the tasks →</span>
+    </a>
+  </section>
+
+  <section class="mx-auto grid max-w-[1200px] gap-5 px-5 pt-14 md:grid-cols-2 md:px-8">
+    {[['What you need: hardware', hardware], ['What you need: software', software]].map(([title, items]) => (
+      <div class="flex flex-col gap-4 rounded-[20px] border border-line-2 bg-white p-7">
+        <h2 class="text-[22px] font-bold">{title}</h2>
+        <ul class="m-0 flex list-none flex-col gap-3 p-0">
+          {(items as string[]).map((i) => <li class="flex gap-3 text-[15px] leading-normal text-muted-2"><span class="mt-0.5 shrink-0" set:html={check} />{i}</li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 pt-14 md:px-8">
+    <div class="flex flex-col gap-2">
+      <h2 class="text-[32px] font-bold">Five words you will see a lot</h2>
+      <p class="text-base text-muted-2">Each word has its own short animation that shows it in action.</p>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {words.map((w) => (
+        <div class="flex flex-col gap-3">
+          <VideoPlayer name={w.video} label={`${w.word}, explained`} size="sm" badge="Mini video">
+            <div class="flex flex-col gap-1 px-4 pt-3 pb-4">
+              <strong class="font-display text-[17px]">{w.word}</strong>
+              <span class="text-[14px] leading-normal text-muted">{w.text}</span>
+            </div>
+          </VideoPlayer>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

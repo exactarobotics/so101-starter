@@ -54,14 +54,16 @@ On the task pages, **Connect follower arm** links the arm to the page over USB w
 Web Serial API (Chrome or Edge on a computer). Every task's Run button then moves the arm straight
 from the page, including the published copy on GitHub Pages: no Python, conda or `npm start` needed.
 
-* The browser speaks the motors' own protocol (Feetech STS3215) and reads LeRobot's calibration
-  from the motors, so the arm must be **calibrated once** (step 5). Sell or hand out arms calibrated.
+* The browser speaks the motors' own protocol (Feetech STS3215) and reads the calibration stored
+  in the motors. **Calibrate in the browser** too (Calibration page, `#browser`): the same steps and
+  result as `lerobot-calibrate` (middle pose → homing offsets, sweep → limits, written into the
+  motors), plus a download of the LeRobot calibration file for the terminal tools.
 * Same safety as `so101_task.py`: limits with a 2° margin, smooth speed-limited moves, and
   **Stop motors** makes the arm hold still where it is.
 * Task 15 also connects the leader arm. Saved poses (task 10) live in the browser.
-* Code: `site/src/lib/usb/` (protocol, bus, arm, tasks, session) and
-  `site/src/components/islands/ConnectArm.tsx`.
-* Installing LeRobot, calibration and teleoperation still use the terminal.
+* Code: `site/src/lib/usb/` (protocol, bus, arm, tasks, calibrate, session) and
+  `site/src/components/islands/ConnectArm.tsx`, `CalibrateArm.tsx`.
+* Installing LeRobot and teleoperation still use the terminal.
 
 ## Read it online (GitHub Pages)
 

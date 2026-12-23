@@ -1,6 +1,7 @@
 // "Connect your arm" panel: links the arm to this page over USB (Web Serial).
 // Once connected, the Simple tasks' Run buttons move the arm from the browser.
 import { usb, useUsb, type Role } from '../../lib/usb/session';
+import { href } from '../../data/site';
 
 const USB = (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -28,7 +29,17 @@ function Row({ role, label, hint }: { role: Role; label: string; hint: string })
         {s.status === 'ready' && <span className="font-semibold text-brand-dark">connected ✓ 6 motors, calibrated</span>}
         {s.status === 'connecting' && <span>connecting…</span>}
         {s.status === 'off' && <span>{hint}</span>}
-        {s.status === 'error' && <span className="font-semibold text-[#B03A35]">{s.error}</span>}
+        {s.status === 'error' && (
+          <span className="font-semibold text-[#B03A35]">
+            {s.error}
+            {/not calibrated|no usable calibration/.test(s.error ?? '') && (
+              <>
+                {' '}
+                <a href={href('/calibration/#browser')}>Calibrate it in the browser →</a>
+              </>
+            )}
+          </span>
+        )}
       </div>
       {s.status === 'ready' ? (
         <button

@@ -24,7 +24,7 @@ const EVENT = 'so101-usb';
 export const usbSupported = () => typeof navigator !== 'undefined' && !!navigator.serial && window.isSecureContext;
 export const isUsbTask = (id: string) => usbTasks.has(id);
 
-function friendly(e: unknown, role: Role): string {
+export function friendly(e: unknown, role: Role): string {
   const msg = e instanceof Error ? e.message : String(e);
   if (e instanceof Fail || e instanceof BusError) return msg;
   if (/already open|Failed to open/i.test(msg)) {
@@ -130,6 +130,62 @@ class UsbSession {
       } catch {
         /* ignore */
       }
+    }
+  }
+
+  // -- calibration (step 5 in the browser) ---------------------------------
+  private calib: Partial<Record<Role, { bus: Bus; port: SerialPort }>> = {};
+
+  /** A plain connection to the arm's motors for calibrating (also works when it isn't calibrated yet). */
+  async calibrationBus(role: Role): Promise<Bus | null> {
+    const s = this.slots[role];
+    if (this.calib[role]) return this.calib[role]!.bus;
+    if (s.arm && s.port) {
+      if (role === 'follower') this.stop();
+      const c = { bus: s.arm.bus, port: s.port };
+      this.calib[role] = c;
+      this.set(role, { status: 'off', arm: null, port: null, error: undefined });
+      return c.bus;
+    }
+    let port: SerialPort;
+    try {
+      port = await navigator.serial!.requestPort();
+    } catch {
+      return null; // closed the chooser
+    }
+    if (this.slots[role === 'follower' ? 'leader' : 'follower'].port === port) {
+      throw new Fail(`That port is the ${role === 'follower' ? 'leader' : 'follower'} arm. Pick the other one.`);
+    }
+    await this.disconnect(role);
+    try {
+      const bus = new Bus(await serialTransport(port));
+      this.calib[role] = { bus, port };
+      this.remember(role, port);
+      return bus;
+    } catch (e) {
+      throw new Fail(friendly(e, role) || 'No port was chosen.');
+    }
+  }
+
+  /** After calibrating: connect the arm normally (ready for the tasks), or let go of the port. */
+  async endCalibration(role: Role, connect: boolean) {
+    const c = this.calib[role];
+    delete this.calib[role];
+    if (!c) return;
+    if (!connect) {
+      await c.bus.close().catch(() => undefined);
+      return;
+    }
+    try {
+      const arm = await WebArm.open(c.bus, role === 'follower' ? 'follower arm' : 'leader arm');
+      this.set(role, { status: 'ready', arm, port: c.port, error: undefined });
+      c.bus.closedBy(() => {
+        if (this.slots[role].arm === arm) this.set(role, { status: 'error', arm: null, port: null, error: 'The USB cable was unplugged or the port closed. Connect again.' });
+      });
+      if (role === 'follower') publish(await arm.state());
+    } catch (e) {
+      await c.bus.close().catch(() => undefined);
+      this.set(role, { status: 'error', arm: null, port: null, error: friendly(e, role) });
     }
   }
 

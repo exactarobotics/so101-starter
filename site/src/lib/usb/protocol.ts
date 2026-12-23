@@ -15,6 +15,7 @@ export const REG = {
   Min_Position_Limit: [9, 2],
   Max_Position_Limit: [11, 2],
   Homing_Offset: [31, 2],
+  Operating_Mode: [33, 1],
   Torque_Enable: [40, 1],
   Acceleration: [41, 1],
   Goal_Position: [42, 2],

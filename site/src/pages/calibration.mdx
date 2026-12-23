@@ -15,6 +15,7 @@ import Row from '../components/Row.astro';
 import VideoPlayer from '../components/VideoPlayer.astro';
 import CommandBlock from '../components/islands/CommandBlock';
 import SetupSettings from '../components/islands/SetupSettings';
+import CalibrateArm from '../components/islands/CalibrateArm';
 
 <div class="grid gap-4 border-b border-line-2 pb-8 md:grid-cols-2">
   <div class="flex gap-4 rounded-2xl border border-line bg-soft p-5">
@@ -26,6 +27,18 @@ import SetupSettings from '../components/islands/SetupSettings';
     <div><strong class="font-display text-lg">Sweep each joint</strong><p class="mt-1 text-[15px] leading-normal text-muted-2">Slowly move each joint all the way one direction, then all the way back. The screen records the lowest and highest numbers. Press Enter when done.</p></div>
   </div>
 </div>
+
+<section id="browser" class="flex scroll-mt-24 flex-col gap-3 border-b border-line-2 pb-8">
+
+## Easiest: calibrate in the browser
+
+Use **Chrome** or **Edge**. Calibrate the **follower** first, then the **leader**. The page does moves A and B with you and saves the result inside the motors, exactly like LeRobot does. Nothing to install.
+
+<CalibrateArm client:visible />
+
+</section>
+
+## Or: calibrate with LeRobot in the terminal
 
 <Step n={1} title="Calibrate the follower arm" video={{ name: "05-calibration/01-calibrate-follower", label: "Calibrating the follower", scenes: ["The arm is moved to its middle pose", "Each joint swings slowly to both ends", "Numbers on screen grow, then Enter saves them"] }}>
 

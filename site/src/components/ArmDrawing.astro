@@ -1,0 +1,55 @@
+---
+// A side-view drawing of the arm for each task: the joints the task uses are
+// filled, and lighter arms show where it moves from.
+interface Props { slug: string }
+const { slug } = Astro.props;
+type Pose = [number, number, number, number]; // upper arm, forearm, hand (degrees from horizontal), gripper opening 0–1
+interface Art { arm: Pose; from?: Pose[]; on: number[]; twist?: 'base' | 'wrist'; extra?: 'block' | 'weight' | 'square' | 'path' }
+const all = [1, 2, 3, 4, 5, 6];
+const ART: Record<string, Art> = {
+  'rotate-one-motor': { arm: [105, 15, -10, 0.4], on: [1], twist: 'base' },
+  'two-motors': { arm: [72, -8, -25, 0.4], from: [[118, 38, 12, 0.4]], on: [2, 3] },
+  'read-the-angle': { arm: [105, 5, 5, 0.4], on: [5], twist: 'wrist' },
+  'slow-medium-fast': { arm: [70, 5, 0, 0.4], from: [[125, 45, 30, 0.4], [98, 25, 15, 0.4]], on: [1], twist: 'base' },
+  gripper: { arm: [105, 10, 0, 1], from: [[105, 10, 0, 0]], on: [6] },
+  'home-pose': { arm: [90, 0, 0, 0.4], on: all },
+  'wave-hello': { arm: [110, 20, 45, 0.7], on: [5], twist: 'wrist' },
+  'nod-and-shake': { arm: [100, 25, -35, 0.4], from: [[100, 25, 40, 0.4]], on: [1, 4] },
+  'reach-up-down': { arm: [85, 50, 30, 0.4], from: [[60, -30, -30, 0.4]], on: [2, 3] },
+  'save-a-pose': { arm: [75, 20, -30, 0.4], from: [[125, 0, 10, 0.4]], on: all },
+  'robot-dance': { arm: [80, 15, 35, 0.8], from: [[115, 10, -40, 0.4], [60, -10, 20, 0.4]], on: all },
+  'draw-a-square': { arm: [95, 5, 0, 0.1], on: [1, 2, 3, 4], extra: 'square' },
+  'pick-and-place': { arm: [65, -30, -80, 0.6], from: [[100, 25, -20, 0.2]], on: all, extra: 'block' },
+  'feel-the-load': { arm: [95, 5, 0, 0.1], on: all, extra: 'weight' },
+  'copy-me': { arm: [90, 15, -15, 0.4], from: [], on: [1, 2, 3, 4, 6] },
+  waypoints: { arm: [62, -12, -20, 0.4], from: [[118, 35, 10, 0.4], [88, 38, 20, 0.4]], on: all, extra: 'path' },
+};
+const art = ART[slug] ?? ART['home-pose'];
+const two = slug === 'copy-me';
+const X = two ? 118 : 78, Y = 84;
+const go = ([x, y]: number[], deg: number, len: number) => [x + len * Math.cos((deg * Math.PI) / 180), y - len * Math.sin((deg * Math.PI) / 180)];
+const solve = (p: Pose, x0 = X) => {
+  const shoulder = [x0, Y], elbow = go(shoulder, p[0], 36), wrist = go(elbow, p[1], 34), roll = go(wrist, p[2], 10), hand = go(roll, p[2], 9);
+  const open = 6 + p[3] * 26;
+  return { base: [x0, Y + 13], shoulder, elbow, wrist, roll, hand, jaws: [go(hand, p[2] + open, 14), go(hand, p[2] - open, 14)], tip: go(hand, p[2], 14) };
+};
+const s = (p: number[]) => p.map((v) => v.toFixed(1)).join(' ');
+const line = (a: ReturnType<typeof solve>) => `M${s(a.base)}L${s(a.shoulder)}L${s(a.elbow)}L${s(a.wrist)}L${s(a.hand)}M${s(a.jaws[0])}L${s(a.hand)}L${s(a.jaws[1])}`;
+const main = solve(art.arm);
+const ghosts = two ? [solve(art.arm, 40)] : (art.from ?? []).map((p) => solve(p));
+const joints: [number, number[]][] = [[1, main.base], [2, main.shoulder], [3, main.elbow], [4, main.wrist], [5, main.roll], [6, main.hand]];
+const tips = [...ghosts, main].map((a) => a.tip);
+---
+<svg viewBox="0 0 200 112" class="h-full w-full" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 103H186" stroke="#CFE8D5" stroke-width="2" />
+  {ghosts.map((g) => <path d={line(g)} stroke={two ? '#8CC79C' : '#C2DFCA'} stroke-width="5" />)}
+  {art.extra === 'path' && <><path d={`M${tips.map(s).join('L')}`} stroke="#175C2E" stroke-width="1.6" stroke-dasharray="3 4" />{tips.map((t) => <circle cx={t[0]} cy={t[1]} r="3.4" fill="#fff" stroke="#175C2E" stroke-width="2" />)}</>}
+  {art.extra === 'square' && <path d={`M${s([main.tip[0] + 3, main.tip[1] - 14])}h24v28h-24z`} stroke="#175C2E" stroke-width="1.8" stroke-dasharray="3 4" />}
+  {art.extra === 'weight' && <><path d={`M${s(main.tip)}v12`} stroke="#175C2E" stroke-width="1.8" /><rect x={main.tip[0] - 8} y={main.tip[1] + 12} width="16" height="13" rx="2.5" fill="#175C2E" /></>}
+  {art.extra === 'block' && <><rect x={main.tip[0] - 6} y="91" width="12" height="12" rx="2" fill="#84C595" stroke="#175C2E" stroke-width="1.6" /><rect x="158" y="91" width="12" height="12" rx="2" stroke="#175C2E" stroke-width="1.6" stroke-dasharray="3 3" /></>}
+  <path d={line(main)} stroke="#237A3F" stroke-width="5" />
+  <path d={`M${main.base[0] - 13} 103h26`} stroke="#237A3F" stroke-width="7" />
+  {joints.map(([n, p]) => <circle cx={p[0]} cy={p[1]} r="4.4" fill={art.on.includes(n) ? '#175C2E' : '#fff'} stroke="#175C2E" stroke-width="1.8" />)}
+  {art.twist === 'base' && <path d={`M${main.base[0] - 24} 90a24 7 0 0 0 48 0m-5 -3l5 3l3 -5`} stroke="#175C2E" stroke-width="1.8" />}
+  {art.twist === 'wrist' && <g transform={`translate(${s(main.hand)}) rotate(${-art.arm[2]})`}><path d="M-3 -15a6 15 0 0 1 0 30m5 -2l-5 2l1 -5" stroke="#175C2E" stroke-width="1.8" /></g>}
+</svg>

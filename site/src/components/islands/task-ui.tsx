@@ -115,7 +115,6 @@ export function ReadArmBar({ state }: { state: ArmState | null }) {
   const age = state ? Math.round((Date.now() - state.at) / 1000) : null;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-line bg-soft px-4 py-3">
-      <span className="text-xl" aria-hidden="true">📍</span>
       <div className="min-w-0 flex-1 text-[14px] leading-normal text-muted-2">
         {state ? (
           <>

@@ -1,22 +1,10 @@
 ---
-// Placeholder cover for a task: no animation video has been made for the tasks yet.
-interface Props { n: number; label: string; caption: string; size?: 'sm' | 'lg' }
-const { n, label, caption, size = 'lg' } = Astro.props;
+// The picture of a task: the arm, with the joints it uses filled in.
+import ArmDrawing from './ArmDrawing.astro';
+interface Props { slug: string; size?: 'sm' | 'lg'; caption?: boolean }
+const { slug, size = 'lg', caption = size === 'lg' } = Astro.props;
 ---
 <figure class="flex flex-col gap-2">
-  <div class:list={['relative flex items-center justify-center overflow-hidden rounded-[18px] border border-line bg-[linear-gradient(135deg,#F4FAF5,#DDF0E2)]', size === 'lg' ? 'aspect-video' : 'aspect-[16/8]']}>
-    <svg viewBox="0 0 200 120" class="absolute inset-0 h-full w-full opacity-35" aria-hidden="true">
-      <circle cx="100" cy="64" r="40" fill="none" stroke="#B9DEC2" stroke-width="2" stroke-dasharray="4 5" />
-      <path d="M100 64 L100 24" stroke="#237A3F" stroke-width="3" stroke-linecap="round" />
-      <path d="M100 64 L128 36" stroke="#84C595" stroke-width="3" stroke-linecap="round" />
-      <path d="M108 25 A40 40 0 0 1 127 37" fill="none" stroke="#237A3F" stroke-width="2.5" />
-      <circle cx="100" cy="64" r="5" fill="#237A3F" />
-    </svg>
-    <div class="relative flex flex-col items-center gap-1 text-center">
-      <span class="font-display text-[13px] font-semibold tracking-wide text-brand uppercase">Task {n}</span>
-      <span class:list={['font-display font-bold text-ink', size === 'lg' ? 'text-2xl' : 'text-lg']}>{label}</span>
-      {size === 'lg' && <span class="mt-1 rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-medium text-muted">Animation coming soon</span>}
-    </div>
-  </div>
-  {size === 'lg' && <figcaption class="text-[13.5px] text-muted">{caption}</figcaption>}
+  <div class:list={['overflow-hidden rounded-[14px] border border-line bg-soft', size === 'lg' ? 'p-4' : 'px-2 pt-2']}><ArmDrawing slug={slug} /></div>
+  {caption && <figcaption class="text-[13.5px] text-muted">{slug === 'copy-me' ? 'Dark joints copy the leader arm; the white one is locked.' : 'Dark joints are the motors this task uses.'}</figcaption>}
 </figure>

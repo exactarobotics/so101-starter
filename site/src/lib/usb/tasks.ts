@@ -213,7 +213,7 @@ const TASKS: Record<string, Task> = {
       for (const m of Object.keys(t) as Motor[]) arm.check(m, t[m]!);
       return t;
     });
-    io.say(`Dance “${v.dance}”: ${planned.length} moves at ${v.speed} tempo 💃`);
+    io.say(`Dance “${v.dance}”: ${planned.length} moves at ${v.speed} tempo`);
     for (const [i, t] of planned.entries()) {
       await arm.move(t, speedOf(v.speed), io.signal);
       io.say(`  move ${i + 1}/${planned.length}`);

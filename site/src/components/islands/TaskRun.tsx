@@ -2,7 +2,7 @@
 // a big "Run on arm" button (the arm connected over USB), Stop, and what the
 // arm reports. The terminal command is still there, folded away, for anyone
 // who prefers LeRobot in a terminal.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 import { MOTOR_INFO, publishFrom, type Motor } from '../../lib/arm';
@@ -11,6 +11,7 @@ import { getCommand, isValid, variables, varsOf } from '../../lib/commands';
 import { load, useSettings } from '../../lib/settings';
 import { usePaths, usePoses } from '../../lib/usb/poses';
 import { usb, useUsb } from '../../lib/usb/session';
+import { dropCard, putCard } from '../../lib/runbar';
 import CommandBlock from './CommandBlock';
 import { PlayIcon, StopIcon } from './icons';
 
@@ -27,7 +28,7 @@ function nice(name: string, v: string) {
   return v.replace(/-/g, ' ');
 }
 
-export default function TaskRun({ command, title }: { command: string; title: string }) {
+export default function TaskRun({ command, title, step }: { command: string; title: string; step: string }) {
   const cmd = getCommand(command);
   const values = useSettings();
   const u = useUsb();
@@ -37,6 +38,8 @@ export default function TaskRun({ command, title }: { command: string; title: st
   const [phase, setPhase] = useState<Phase>('idle');
   const [ask, setAsk] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const term = useRef<Terminal | null>(null);
   const fit = useRef<FitAddon | null>(null);
@@ -50,7 +53,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
   const missing = poses ? (POSES_NEEDED[command] ?? []).map((n) => values[n]).filter((p) => !poses[p]) : [];
 
   let blocked = '';
-  if (!viaUsb && !viaRunner) blocked = u.supported ? 'Connect the follower arm at the top of the page first.' : 'Open this page in Chrome or Edge and connect the arm to run it.';
+  if (!viaUsb && !viaRunner) blocked = u.supported ? 'Connect the follower arm first.' : 'Open this page in Chrome or Edge and connect the arm to run it.';
   else if (u.running && !running) blocked = 'Another task is running. Stop it first.';
   else if (bad.length) blocked = `Fix the ${variables[bad[0]].label.toLowerCase()} above first.`;
   else if (missing.length) blocked = `This arm has no pose called “${missing.join('” or “')}” yet. Teach it in step 1 above.`;
@@ -130,8 +133,18 @@ export default function TaskRun({ command, title }: { command: string; title: st
 
   const status = { idle: '', running: 'Running…', done: 'Finished ✓', failed: 'Didn’t finish: read the lines above', stopped: 'Stopped: the arm holds still' }[phase];
 
+  // The bar at the bottom of the page runs this card too.
+  const latest = useRef(run);
+  latest.current = run;
+  const summary = choices.map((n) => nice(n, values[n])).join(' · ');
+  useEffect(() => {
+    if (!box.current) return;
+    putCard({ id, step, summary, el: box.current, blocked, running, ask, status, run: () => void latest.current(), answer: () => session.current?.input('\r') });
+  }, [id, step, summary, blocked, running, ask, status]);
+  useEffect(() => () => dropCard(id), [id]);
+
   return (
-    <div className="toy-card task-run overflow-hidden rounded-[16px] border border-line-2 bg-white">
+    <div ref={box} className="toy-card task-run overflow-hidden rounded-[16px] border border-line-2 bg-white">
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
         <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
           <span className="text-[13px] font-semibold uppercase tracking-wide text-muted">{title}</span>

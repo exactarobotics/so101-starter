@@ -197,9 +197,9 @@ export default function TwoMotorBuilder() {
             <Seg
               value={speed}
               options={[
-                { value: 'slow', label: '🐢 Slow' },
+                { value: 'slow', label: 'Slow' },
                 { value: 'medium', label: 'Medium' },
-                { value: 'fast', label: '🐇 Fast' },
+                { value: 'fast', label: 'Fast' },
               ]}
               onChange={(s) => save({ speed: s })}
               label="Speed"

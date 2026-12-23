@@ -38,9 +38,9 @@ const speed: Control = {
   var: 'speed',
   type: 'choice',
   options: [
-    { value: 'slow', label: '🐢 Slow' },
+    { value: 'slow', label: 'Slow' },
     { value: 'medium', label: 'Medium' },
-    { value: 'fast', label: '🐇 Fast' },
+    { value: 'fast', label: 'Fast' },
   ],
 };
 const times: Control = { var: 'times', label: 'How many times', type: 'choice', options: ['1', '2', '3', '4', '5'].map((v) => ({ value: v, label: `${v}×` })) };

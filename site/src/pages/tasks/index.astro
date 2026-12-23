@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TaskCover from '../../components/TaskCover.astro';
-import StopMotors from '../../components/islands/StopMotors';
+import StopMotors from '../../components/StopMotors.astro';
 import ConnectArm from '../../components/islands/ConnectArm';
 import { TASKS, LEVELS } from '../../data/tasks';
 
@@ -9,14 +9,14 @@ const before = [
   { t: 'Calibrated arm', d: 'You finished step 5. The tasks use the calibration to know each joint’s middle and limits.', href: '/calibration/' },
   { t: 'Clamped down, space clear', d: 'Clamp the follower to the table. Nothing within its reach: no cups, cables or hands.' },
   { t: 'Power and USB in', d: 'Plug in the follower’s power supply and USB cable. Task 15 also needs the leader arm.' },
-  { t: 'Chrome or Edge', d: 'Open this page in Chrome or Edge on the arm’s computer and press Connect below. Run then moves the arm, with nothing to install.' },
+  { t: 'Chrome or Edge', d: 'Open this page in Chrome or Edge on the arm’s computer and press Connect above. Run then moves the arm, with nothing to install.' },
 ];
 ---
 <BaseLayout title="Simple tasks" active="tasks" look="play" description="16 short tasks for high school students that show how a robot arm works. Connect the arm with USB and run them from the browser.">
   <section>
     <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-14 md:px-8">
       <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
-        <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Step 6 · 16 tasks · for ages 14+</span>
+        <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Step 6 · 16 tasks · high school and higher secondary</span>
         <h1 class="text-[36px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[48px]">Simple tasks: learn how the arm works</h1>
         <p class="text-lg leading-relaxed text-muted-2">Your arm is built and calibrated. Now make it move! Connect the arm with USB, click your choices, and press <b>Run on arm</b>: it moves straight from this page, with nothing to install. Start with one motor, finish with little robot programs.</p>
         <div class="flex flex-wrap gap-3">
@@ -25,7 +25,7 @@ const before = [
         </div>
       </div>
       <div class="min-w-0 flex-[1_1_460px]">
-        <TaskCover n={1} label="Make it move" caption="An animation of the arm doing tasks 1, 2 and 7 will go here." />
+        <TaskCover slug="robot-dance" caption={false} />
       </div>
     </div>
   </section>
@@ -43,7 +43,7 @@ const before = [
           </div>
         ))}
       </div>
-      <StopMotors client:load />
+      <StopMotors />
     </section>
 
     {([1, 2, 3] as const).map((lv) => (
@@ -53,10 +53,10 @@ const before = [
           <h2 class="text-[28px] font-bold">{LEVELS[lv].name}</h2>
           <p class="text-base text-muted-2">{LEVELS[lv].sub}</p>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div class:list={['grid gap-4 sm:grid-cols-2', lv === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-5']}>
           {TASKS.filter((t) => t.level === lv).map((t) => (
             <a href={`/tasks/${t.slug}/`} class="group flex min-w-0 flex-col gap-3 toy-card p-4 text-ink no-underline transition hover:-translate-y-1 hover:text-ink">
-              <TaskCover n={t.n} label={t.cover.label} caption="" size="sm" />
+              <TaskCover slug={t.slug} size="sm" />
               <span class="text-[12.5px] font-semibold text-brand">Task {t.n} · {t.motors}</span>
               <strong class="font-display text-[17px] leading-snug">{t.title}</strong>
               <span class="text-[14px] leading-normal text-muted-2">{t.short}</span>

@@ -1,33 +1,33 @@
-/* The playful classroom look of the Simple tasks pages (body.play): white and
-   green, a dotted page, outlined cards with a solid shadow, buttons that press
-   down. Unlayered on purpose, so it wins over the utility classes. */
-.play { --edge: #16241b; background-color: #fbfefb; background-image: radial-gradient(#cfe5d4 1.3px, transparent 1.3px); background-size: 24px 24px; }
+/* The look of the Simple tasks pages (body.play), for students of about 14–18:
+   white and green, a fine dotted page like graph paper, crisp outlined cards
+   and buttons that press down. Unlayered on purpose, so it wins over the
+   utility classes. */
+.play { --edge: #1d4a2c; background-color: #fcfefc; background-image: radial-gradient(#dcebe0 1px, transparent 1px); background-size: 20px 20px; }
+.play:has(.run-bar) { padding-bottom: 68px; }
 
-.play .toy-card { background-color: #fff; border: 2.5px solid var(--edge); border-radius: 24px; box-shadow: 5px 5px 0 var(--edge); }
-.play .toy-soft { background-color: #fff; border: 2px solid var(--color-line); border-radius: 24px; box-shadow: 0 12px 28px -14px #175c2e40; }
-.play .toy-tint { background-color: var(--color-mint); }
-.play .toy-warn { background-color: #fff5f4; border: 2.5px solid #7a241f; border-radius: 22px; box-shadow: 4px 4px 0 #7a241f; }
+.play .toy-card { background-color: #fff; border: 1.5px solid var(--edge); border-radius: 16px; box-shadow: 3px 3px 0 #bfdcc7; }
+.play .toy-soft { background-color: #fff; border: 1.5px solid var(--color-line); border-radius: 16px; box-shadow: none; }
+.play .toy-warn { background-color: #fff8f7; border: 1.5px solid #e3aaa4; border-radius: 16px; }
 
-.play .toy-btn { --lip: #0f4420; border: 0; border-radius: 16px; font-weight: 800; box-shadow: 0 5px 0 var(--lip); transition: transform .08s, box-shadow .08s; }
-.play .toy-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 0 var(--lip); }
-.play .toy-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--lip); }
+.play .toy-btn { --lip: #0f4420; border: 0; border-radius: 12px; font-weight: 700; box-shadow: 0 3px 0 var(--lip); transition: transform .08s, box-shadow .08s; }
+.play .toy-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--lip); }
 .play .toy-btn:disabled { filter: grayscale(.6); }
 .play .toy-btn.red { --lip: #7a241f; }
 .play .toy-btn.ink { --lip: #000; }
-.play .toy-btn.white { --lip: var(--color-line); border: 2px solid var(--color-line); }
+.play .toy-btn.white { --lip: var(--color-line); border: 1.5px solid var(--color-line); }
 
-.play main [role='radio']:not([aria-disabled='true']) { border-width: 2px; font-weight: 800; box-shadow: 0 3px 0 var(--color-line); transition: transform .08s, box-shadow .08s; }
-.play main [role='radio'][aria-checked='true'] { border-color: var(--color-brand-dark); box-shadow: 0 3px 0 var(--color-brand-dark); }
-.play main [role='radio']:not([aria-disabled='true']):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--color-line); }
+.play main [role='radio'] { border-radius: 12px; }
+.play main [role='radio'][aria-checked='true'] { border-color: var(--color-brand-dark); }
 
-.play .toy-num { border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge); }
-.play .toy-try { background: var(--color-mint); border: 2px dashed var(--color-brand); border-radius: 18px; }
+.play .toy-num { border-radius: 12px; }
+.play .toy-try { background: var(--color-mint); border-radius: 16px; }
 
-/* The task map: one round stop per task. */
-.play .map-node .dot { width: 50px; height: 50px; border: 3px solid var(--c); box-shadow: 0 4px 0 var(--c); transition: transform .15s; }
-.play .map-node:hover .dot { transform: translateY(-3px) rotate(-4deg); }
-.play .map-node[aria-current='page'] .dot { background: var(--c); color: #fff; transform: scale(1.08); box-shadow: 0 4px 0 var(--edge), 0 0 0 5px #84c59566; border-color: var(--edge); }
+.play .map-node { background: #fff; border: 1.5px solid var(--color-line); color: var(--color-brand-dark); }
+.play .map-node:hover { border-color: var(--color-brand); }
+.play .map-node[aria-current='page'] { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+
+.play .run-bar { border-color: var(--color-line); }
 
 @media (prefers-reduced-motion: reduce) {
-  .play .toy-btn, .play .map-node .dot, .play main [role='radio'] { transition: none; }
+  .play .toy-btn { transition: none; }
 }

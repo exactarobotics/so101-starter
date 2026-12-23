@@ -103,3 +103,6 @@ within 2° of a limit, moves smoothly at 30/60/120 °/s, and on Ctrl+C (or the *
 stops at once and **holds the arm still**. The runner starts it with the `lerobot` environment's Python,
 so Run needs no extra install. After each run the page learns where the arm ended up and locks the
 directions that would go past a limit.
+
+The task pictures are rendered from TheRobotStudio's [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) 3D model
+(Apache License 2.0). To make or change one, see `tools/arm-pictures/`.

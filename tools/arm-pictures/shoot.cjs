@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),http=require('http');
+const srv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');
+module.exports=async(list,outdir)=>{fs.mkdirSync(outdir,{recursive:true});const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',String(e).slice(0,300)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,200)));
+ await p.goto(`http://127.0.0.1:${srv.address().port}/page.html`);await p.waitForFunction('window.ready',null,{timeout:30000});
+ const info={};for(const[n,s]of Object.entries(list)){const t=Date.now();info[n]=await p.evaluate(s=>window.shot(s),s);const d=await p.evaluate(()=>document.querySelector('canvas').toDataURL('image/png'));fs.writeFileSync(`${outdir}/${n}.png`,Buffer.from(d.split(',')[1],'base64'));console.log(n,Date.now()-t+'ms',JSON.stringify(info[n]));}
+ await b.close();srv.close();return info;};

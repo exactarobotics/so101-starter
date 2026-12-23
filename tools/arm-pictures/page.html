@@ -1,0 +1,64 @@
+<!doctype html><body style="margin:0;background:transparent"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/":"/node_modules/three/"}}</script>
+<script type="module">
+import * as T from 'three'; import {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js'; import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {mergeVertices,toCreasedNormals} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+const J=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper'];
+const cache={}; const load=async f=>cache[f]??=new STLLoader().loadAsync('/arm/'+f).then(g=>toCreasedNormals(g,0.6));
+const v=s=>(s||'0 0 0').trim().split(/\s+/).map(Number);
+const place=(o,el)=>{if(!el)return;o.position.set(...v(el.getAttribute('xyz')));const[r,p,y]=v(el.getAttribute('rpy'));o.rotation.set(r,p,y,'ZYX');};
+const doc=n=>fetch('/arm/'+n).then(r=>r.text()).then(t=>new DOMParser().parseFromString(t,'text/xml'));
+const docs={follower:await doc('so101_new_calib.urdf'),leader:await doc('so101_leader_new_calib.urdf')};
+async function arm(kind,pose,mats){const d=docs[kind],L={},root=new T.Group();
+ for(const l of d.querySelectorAll('robot > link')){const g=new T.Group();L[l.getAttribute('name')]=g;
+  for(const vis of l.querySelectorAll(':scope > visual')){const f=vis.querySelector('mesh').getAttribute('filename').replace(/^.*assets\//,'assets/');
+   const m=new T.Mesh(await load(f),/sts3215/.test(f)?mats.motor:mats.body);place(m,vis.querySelector('origin'));m.castShadow=m.receiveShadow=!mats.ghost;m.userData.motor=/sts3215/.test(f);g.add(m);}}
+ const joints={};
+ for(const j of d.querySelectorAll('robot > joint')){const o=new T.Group(),c=L[j.querySelector('child').getAttribute('link')];place(o,j.querySelector('origin'));L[j.querySelector('parent').getAttribute('link')].add(o);o.add(c);
+  const n=j.getAttribute('name');if(J.includes(n)){joints[n]=o;c.rotation.z=T.MathUtils.degToRad(pose[J.indexOf(n)]);}}
+ root.add(L.base_link);return{root,L,joints};}
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});document.body.append(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=T.VSMShadowMap;R.toneMapping=T.NeutralToneMapping;
+const env=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+window.shot=async(s)=>{const W=s.w||1200,H=s.h||672;R.setSize(W,H);const S=new T.Scene();S.environment=env;S.environmentIntensity=.55;
+ const std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:0,...o});
+ const world=new T.Group();world.rotation.x=-Math.PI/2;S.add(world); // URDF z-up
+ const out=[];
+ for(const a of s.arms){const G=a.ghost;const gm=std(0x7fc296,{transparent:true,opacity:.38});const m=G?{ghost:true,body:gm,motor:gm}:{body:std(a.color||0xe9ede8),motor:std(0x1f2622,{roughness:.4})};
+  const r=await arm(a.kind||'follower',a.pose,m);r.root.position.set(...(a.at||[0,0,0]));if(a.solve!=null){let lo=0,hi=100;for(let i=0;i<24;i++){const q=(lo+hi)/2;a.pose[1]=q;a.pose[3]=90-q-a.pose[2];[1,3].forEach(k=>r.joints[J[k]].children[0].rotation.z=T.MathUtils.degToRad(a.pose[k]));r.root.updateMatrixWorld(true);const p=new T.Vector3().setFromMatrixPosition(r.L.gripper_frame_link.matrixWorld);p.z>a.solve?lo=q:hi=q;}}
+  if(G){const same=J.findIndex((_,i)=>Math.abs(a.pose[i]-s.arms[0].pose[i])>.5);const links=['base_link','shoulder_link','upper_arm_link','lower_arm_link','wrist_link','gripper_link'];
+   const pre=new T.MeshBasicMaterial({colorWrite:false,transparent:true});const ms=[];r.root.traverse(o=>o.isMesh&&ms.push(o));
+   for(const o of ms){if(!a.whole&&links.slice(0,same+1).some(n=>r.L[n]===o.parent)){o.visible=false;continue}const c=new T.Mesh(o.geometry,pre);c.position.copy(o.position);c.rotation.copy(o.rotation);c.renderOrder=1;o.renderOrder=2;o.parent.add(c);}}
+  world.add(r.root);
+  // light up the motors this task uses: each motor sits in the parent link of its joint
+  if(!G){r.root.updateMatrixWorld(true);const ms=[];r.root.traverse(o=>{if(o.userData.motor)ms.push(o)});
+   const par={shoulder_pan:'base_link',shoulder_lift:'shoulder_link',elbow_flex:'upper_arm_link',wrist_flex:'lower_arm_link',wrist_roll:'wrist_link',gripper:'gripper_link'};
+   for(const u of (a.use||[])){const k=r.L[par[J[u-1]]].children.find(o=>o.userData.motor);if(k)k.material=std(0x1fa04a,{roughness:.4});}}
+  out.push(r);}
+ if(s.blocks){world.updateMatrixWorld(true);const p=new T.Vector3().setFromMatrixPosition(out[0].L.gripper_frame_link.matrixWorld);world.worldToLocal(p);s.blocks=[{at:[p.x+.0145,p.y,.0125]},{at:[p.x+.1,p.y,.0125],ghost:true}].map(b=>({...b,size:[.025,.025,.025]}));}
+ for(const b of s.blocks||[]){const m=new T.Mesh(new T.BoxGeometry(...(b.size||[.03,.03,.03])),std(b.color||0x237a3e,b.ghost?{transparent:true,opacity:.35}:{}));m.position.set(...b.at);m.castShadow=!b.ghost;world.add(m);}
+ const tip=(r)=>{S.updateMatrixWorld(true);const p=new T.Vector3();r.L.gripper_frame_link.getWorldPosition(p);return p;};
+
+ const ink=std(0x14532b,{roughness:.6}),tube=(pts,rad=.0032)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,rad,10),ink);m.renderOrder=3;S.add(m);return m};
+ const dash=(a,b)=>{const L=a.distanceTo(b),n=Math.max(1,Math.round(L/.02));for(let i=0;i<n;i++)tube([a.clone().lerp(b,(i+.15)/n),a.clone().lerp(b,(i+.7)/n)],.0026)};
+ if(s.path){const pts=s.path.map(i=>tip(out[i]));pts.slice(1).forEach((p,i)=>dash(pts[i],p));pts.forEach(p=>{const o=new T.Mesh(new T.SphereGeometry(.0105,32,24),std(0x1fa04a));o.position.copy(p);S.add(o)})}
+ if(s.square){const p=tip(out[0]).add(new T.Vector3(.02,0,0)),h=.055,c=[[-h,-h],[h,-h],[h,h],[-h,h]].map(([z,y])=>p.clone().add(new T.Vector3(0,y,z)));c.forEach((q,i)=>dash(q,c[(i+1)%4]))}
+ if(s.weight){const p=tip(out[0]).add(new T.Vector3(-.015,0,0));tube([p,p.clone().add(new T.Vector3(0,-.05,0))],.002);const m=new T.Mesh(new T.CylinderGeometry(.016,.02,.036,48),ink);m.position.copy(p).add(new T.Vector3(0,-.066,0));m.castShadow=true;S.add(m)}
+ const arc=(ctr,ax,ref,rad,a0,a1,both)=>{const u=ref.clone().addScaledVector(ax,-ref.dot(ax)).normalize(),w=ax.clone().cross(u),at=t=>ctr.clone().addScaledVector(u,rad*Math.cos(t)).addScaledVector(w,rad*Math.sin(t));
+  tube([...Array(30)].map((_,i)=>at(a0+(a1-a0)*i/29)));for(const[e,d]of both?[[a1,1],[a0,-1]]:[[a1,1]]){const c=new T.Mesh(new T.ConeGeometry(.0095,.024,24),ink);const dir=at(e+.02*d*Math.sign(a1-a0)).sub(at(e)).normalize();c.position.copy(at(e)).addScaledVector(dir,.009);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);S.add(c)}};
+ S.updateMatrixWorld(true);
+ if(s.twist==='base'){const c=new T.Vector3().setFromMatrixPosition(out[0].joints.shoulder_pan.matrixWorld);c.y=.012;arc(c,new T.Vector3(0,1,0),new T.Vector3(1,0,0),.115,-1.25,1.0,true)}
+ if(s.twist==='wrist'){const c=new T.Vector3().setFromMatrixPosition(out[0].joints.wrist_roll.matrixWorld),ax=tip(out[0]).sub(c).normalize();arc(c.addScaledVector(ax,.02),ax,new T.Vector3(0,0,1),.062,-1.3,1.3,true)}
+
+ const fl=new T.Mesh(new T.PlaneGeometry(6,6),new T.ShadowMaterial({opacity:.13,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.y=new T.Box3().setFromObject(out[0].L.base_link).min.y;fl.renderOrder=-5;fl.receiveShadow=true;S.add(fl);
+ const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(-.16,1.5,.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=6;sun.shadow.blurSamples=20;Object.assign(sun.shadow.camera,{left:-.7,right:.7,top:.7,bottom:-.7,near:.1,far:3});sun.shadow.bias=-.0005;S.add(sun);
+ S.updateMatrixWorld(true);
+ const cam=new T.PerspectiveCamera(26,W/H,.05,10);const c=s.cam||[.62,.42,1.05],t=s.target||[.17,.15,0];cam.position.set(...c);cam.lookAt(...t);
+ if(s.fit!==false){const box=new T.Box3();out.forEach(r=>box.expandByObject(r.root));(s.blocks||[]).length&&0;const ctr=box.getCenter(new T.Vector3());const dir=new T.Vector3(...c).sub(new T.Vector3(...t)).normalize();
+  // precise fit on projected corners of every mesh
+  let D=.6;const chk=()=>{cam.position.copy(ctr).addScaledVector(dir,D);cam.lookAt(ctr);cam.updateMatrixWorld();cam.updateProjectionMatrix();let x0=9,x1=-9,y0=9,y1=-9;const p=new T.Vector3();S.traverse(o=>{if(!o.isMesh||o===fl||!o.visible)return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i+=37){p.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).project(cam);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}});return[x0,x1,y0,y1];};
+  let b;for(;D<3;D+=.04){b=chk();if(b[1]-b[0]<1.7&&b[3]-b[2]<1.6)break;}
+  cam.setViewOffset(W,H,(b[0]+b[1])/2*W/2,-(b[2]+b[3])/2*H/2+H*.03,W,H);}
+ R.setClearColor(0,0);R.render(S,cam);
+ const proj=p=>{const q=p.clone().project(cam);return[+((q.x+1)/2*W).toFixed(1),+((1-q.y)/2*H).toFixed(1)]};
+ return{tips:out.map(r=>({px:proj(tip(r)),z:+tip(r).y.toFixed(3),x:+tip(r).x.toFixed(3),lat:+tip(r).z.toFixed(3)}))};};
+window.ready=true;
+</script>

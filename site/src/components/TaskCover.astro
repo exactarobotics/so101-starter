@@ -1,10 +1,19 @@
 ---
-// The picture of a task: the arm, with the joints it uses filled in.
-import ArmDrawing from './ArmDrawing.astro';
-interface Props { slug: string; size?: 'sm' | 'lg'; caption?: boolean }
-const { slug, size = 'lg', caption = size === 'lg' } = Astro.props;
+// The picture of a task: the real SO-101 model in the task's pose, with the
+// motors it uses in green. Made with tools/arm-pictures.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+interface Props { slug: string; size?: 'sm' | 'lg'; caption?: boolean; alt?: string }
+const { slug, size = 'lg', caption = size === 'lg', alt = '' } = Astro.props;
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/tasks/*.webp', { eager: true });
+const picture = pictures[`../assets/tasks/${slug}.webp`]?.default;
+if (!picture) throw new Error(`No picture for task "${slug}" in src/assets/tasks`);
+const ghosts = ['two-motors', 'slow-medium-fast', 'gripper', 'nod-and-shake', 'reach-up-down', 'save-a-pose', 'robot-dance', 'pick-and-place', 'waypoints'].includes(slug);
+const big = size === 'lg';
 ---
 <figure class="flex flex-col gap-2">
-  <div class:list={['overflow-hidden rounded-[14px] border border-line bg-soft', size === 'lg' ? 'p-4' : 'px-2 pt-2']}><ArmDrawing slug={slug} /></div>
-  {caption && <figcaption class="text-[13.5px] text-muted">{slug === 'copy-me' ? 'Dark joints copy the leader arm; the white one is locked.' : 'Dark joints are the motors this task uses.'}</figcaption>}
+  <div class="overflow-hidden rounded-[14px] border border-line bg-soft">
+    <Image src={picture} alt={alt} widths={big ? [600, 1200] : [400, 800]} sizes={big ? '(min-width: 900px) 565px, 92vw' : '(min-width: 900px) 360px, 92vw'} loading={big ? 'eager' : 'lazy'} class="block h-auto w-full" />
+  </div>
+  {caption && <figcaption class="text-[13.5px] text-muted">{slug === 'copy-me' ? 'Left: the leader arm you move. Right: the follower. Its green motors copy; the wrist roll is locked here.' : `Green motors are the ones this task uses.${ghosts ? ' Pale shapes show its other positions.' : ''}`}</figcaption>}
 </figure>

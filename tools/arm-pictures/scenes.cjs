@@ -16,6 +16,6 @@ module.exports={
  'draw-a-square':{arms:[A([0,0,5,-5,0,5],[1,2,3,4])],square:true,cam:[1.0,.42,.95]},
  'pick-and-place':{arms:[A([0,40,25,25,0,12],all,{solve:.01}),G([0,-10,10,70,0,22])],blocks:[{at:null}]},
  'feel-the-load':{arms:[A([0,-5,5,0,0,3],all)],weight:true},
- 'copy-me':{arms:[A([0,-15,20,15,0,30],[1,2,3,4,6]),{kind:'leader',pose:[0,-15,20,15,0,15],at:[-.46,0,0],color:0xbfe0c9}]},
+ 'copy-me':{arms:[A([0,-15,20,15,0,30],[1,2,3,4,6]),{kind:'leader',pose:[0,-15,20,15,0,15],at:[-.46,0,0]}]},
  'waypoints':{arms:[A([0,27,8,10,0,30],all),G([0,-25,-5,10,0,30]),G([0,25,-55,10,0,30])],path:[1,2,0]},
 };

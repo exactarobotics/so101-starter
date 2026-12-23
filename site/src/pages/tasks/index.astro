@@ -2,13 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TaskCover from '../../components/TaskCover.astro';
 import StopMotors from '../../components/islands/StopMotors';
+import ConnectArm from '../../components/islands/ConnectArm';
 import { TASKS, LEVELS } from '../../data/tasks';
 
 const before = [
   { t: 'Calibrated arm', d: 'You finished step 5. The tasks use the calibration to know each joint’s middle and limits.', href: '/calibration/' },
   { t: 'Clamped down, space clear', d: 'Clamp the follower to the table. Nothing within its reach: no cups, cables or hands.' },
   { t: 'Power and USB in', d: 'Plug in the follower’s power supply and USB cable. Task 15 also needs the leader arm.' },
-  { t: 'Website started here', d: 'Run works when this website runs on the arm’s computer (npm start). Otherwise Copy works too.', href: '/run/' },
+  { t: 'Chrome or Edge', d: 'Open this page in Chrome or Edge on the arm’s computer and press Connect below. Run then moves the arm, with nothing to install.' },
 ];
 ---
 <BaseLayout title="Simple tasks" active="tasks" description="15 short tasks for high school students that show how a robot arm works, each run with one command.">
@@ -30,6 +31,7 @@ const before = [
   </section>
 
   <div class="mx-auto flex max-w-[1200px] flex-col gap-12 px-5 pt-12 pb-6 md:px-8">
+    <ConnectArm client:load />
     <section class="flex flex-col gap-4">
       <h2 class="text-[28px] font-bold">Before you start</h2>
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

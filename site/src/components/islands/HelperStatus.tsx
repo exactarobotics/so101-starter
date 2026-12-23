@@ -1,10 +1,12 @@
 import { useHelper } from '../../lib/bridge';
+import { useUsb } from '../../lib/usb/session';
 import { href } from '../../data/site';
 
 /** Small pill in the header: is the Run button connected to this computer? */
 export default function HelperStatus() {
   const { status, info } = useHelper();
-  const online = status === 'online';
+  const usbArm = useUsb().follower.status === 'ready';
+  const online = status === 'online' || usbArm;
   return (
     <a
       href={href('/run/')}
@@ -14,7 +16,7 @@ export default function HelperStatus() {
       <span
         className={`h-2.5 w-2.5 rounded-full ${online ? 'bg-brand shadow-[0_0_0_3px_#DDF0E2]' : status === 'connecting' ? 'bg-[#E8C65A]' : 'bg-[#C3CFC6]'}`}
       />
-      {online ? 'Run button ready' : 'Run: copy only'}
+      {usbArm ? 'Arm connected (USB)' : online ? 'Run button ready' : 'Run: copy only'}
     </a>
   );
 }

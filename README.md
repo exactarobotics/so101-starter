@@ -48,6 +48,21 @@ three commands in a Command Prompt opened in the `site` folder.
 * `npm start` builds the site and serves it with the Run buttons. Use it in class.
 * `npm run dev` does the same with live reload while you edit the pages.
 
+## Run the Simple tasks from the browser (USB, nothing to install)
+
+On the task pages, **Connect follower arm** links the arm to the page over USB with the browser's
+Web Serial API (Chrome or Edge on a computer). Every task's Run button then moves the arm straight
+from the page, including the published copy on GitHub Pages: no Python, conda or `npm start` needed.
+
+* The browser speaks the motors' own protocol (Feetech STS3215) and reads LeRobot's calibration
+  from the motors, so the arm must be **calibrated once** (step 5). Sell or hand out arms calibrated.
+* Same safety as `so101_task.py`: limits with a 2° margin, smooth speed-limited moves, and
+  **Stop motors** makes the arm hold still where it is.
+* Task 15 also connects the leader arm. Saved poses (task 10) live in the browser.
+* Code: `site/src/lib/usb/` (protocol, bus, arm, tasks, session) and
+  `site/src/components/islands/ConnectArm.tsx`.
+* Installing LeRobot, calibration and teleoperation still use the terminal.
+
 ## Read it online (GitHub Pages)
 
 Every push to `main` publishes the guide to **https://exactarobotics.github.io/so101-starter/**

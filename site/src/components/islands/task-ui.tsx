@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { readArm, fmt, type ArmState, type Motor, type ReadStatus } from '../../lib/arm';
 import { useHelper } from '../../lib/bridge';
+import { useUsb } from '../../lib/usb/session';
 
 export const SPEEDS = { slow: 30, medium: 60, fast: 120 } as const; // same as so101_task.py
 
@@ -105,7 +106,9 @@ export function DirToggle({ value, onChange, info, compact }: { value: Dir; onCh
 
 /** "Read where the arm is" bar: the arm's position makes the direction locks exact. */
 export function ReadArmBar({ state }: { state: ArmState | null }) {
-  const { status } = useHelper();
+  const helper = useHelper();
+  const u = useUsb();
+  const status = helper.status === 'online' || u.follower.status === 'ready' ? 'online' : helper.status;
   const [s, setS] = useState<ReadStatus>('idle');
   const [msg, setMsg] = useState<string>();
   const busy = s === 'waiting' || s === 'reading';
@@ -135,7 +138,7 @@ export function ReadArmBar({ state }: { state: ArmState | null }) {
             setMsg(m);
           })
         }
-        title={status !== 'online' ? 'Start the website on this computer (npm start) to read the arm' : undefined}
+        title={status !== 'online' ? 'Connect the arm with USB (above) to read it' : undefined}
         className="rounded-full border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand-dark hover:bg-mint-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? 'Reading…' : state ? 'Read again' : 'Read where the arm is'}

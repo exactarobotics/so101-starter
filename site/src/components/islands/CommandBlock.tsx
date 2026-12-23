@@ -4,8 +4,9 @@ import type { FitAddon } from '@xterm/addon-fit';
 import { displayLines, fill, forPlatform, getCommand, isValid, variables, varsOf } from '../../lib/commands';
 import { OS_LABEL, platformOf, useOS } from '../../lib/os';
 import { load, reset, save, useSettings } from '../../lib/settings';
-import { bridge, useHelper } from '../../lib/bridge';
+import { bridge, useHelper, type RunEvent } from '../../lib/bridge';
 import { publishFrom } from '../../lib/arm';
+import { isUsbTask, usb, useUsb } from '../../lib/usb/session';
 import { CheckIcon, CopyIcon, PenIcon, PlayIcon, StopIcon } from './icons';
 import { href } from '../../data/site';
 
@@ -42,6 +43,9 @@ export default function CommandBlock({ command, noOutput }: Props) {
   const names = varsOf(cmd);
   const values = useSettings();
   const { status, info } = useHelper();
+  const u = useUsb();
+  // A Simple task with the arm connected over USB runs right here in the browser.
+  const viaUsb = isUsbTask(command) && u.follower.status === 'ready';
   const os = useOS(); // Ubuntu or Windows, from the switch at the top
   const plat = platformOf(os);
   const shown = forPlatform(cmd, plat);
@@ -59,7 +63,7 @@ export default function CommandBlock({ command, noOutput }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const term = useRef<Terminal | null>(null);
   const fit = useRef<FitAddon | null>(null);
-  const session = useRef<ReturnType<typeof bridge.run> | null>(null);
+  const session = useRef<{ input(d: string): void; resize(c: number, r: number): void; stop(): void } | null>(null);
   const live = phase !== 'example';
   const busy = phase === 'waiting' || phase === 'running';
 
@@ -123,7 +127,15 @@ export default function CommandBlock({ command, noOutput }: Props) {
 
   async function onRun() {
     setNotice(null);
-    if (status !== 'online' || !info) {
+    if (!viaUsb && isUsbTask(command) && u.supported && (status !== 'online' || !info)) {
+      setNotice(
+        <>
+          <strong>Connect the arm first:</strong> press <strong>Connect follower arm</strong> at the top of this page and choose its USB port. Then press Run again.
+        </>,
+      );
+      return;
+    }
+    if (!viaUsb && (status !== 'online' || !info)) {
       await copyText(copyable);
       setNotice(
         <>
@@ -133,7 +145,7 @@ export default function CommandBlock({ command, noOutput }: Props) {
       );
       return;
     }
-    if (!cmd.platforms.includes(info.os)) {
+    if (!viaUsb && info && !cmd.platforms.includes(info.os)) {
       setNotice(<>This step isn't needed on {OS_NAMES[info.os]}. Read the note above for what to do instead.</>);
       return;
     }
@@ -150,11 +162,11 @@ export default function CommandBlock({ command, noOutput }: Props) {
     await new Promise((r) => requestAnimationFrame(r));
     const t = await ensureTerminal();
     t.write('\x1b[2m⏳ Starting…\x1b[0m\r\n');
-    session.current = bridge.run(command, load(), { cols: t.cols, rows: t.rows }, (e) => {
+    const onEvent = (e: RunEvent) => {
       switch (e.type) {
         case 'started':
           setPhase('running');
-          t.reset();
+          t.write('\x1bc'); // clear, in order with what was written before
           t.write(`\x1b[32m$\x1b[0m ${e.command.replace(/\n/g, '\r\n')}\r\n`);
           t.focus();
           break;
@@ -183,7 +195,8 @@ export default function CommandBlock({ command, noOutput }: Props) {
           t.write(`\r\n\x1b[33m${e.message}\x1b[0m\r\n`);
           break;
       }
-    });
+    };
+    session.current = viaUsb ? usb.run(command, load(), onEvent) : bridge.run(command, load(), { cols: t.cols, rows: t.rows }, onEvent);
   }
 
   // Back to the example output. The terminal is disposed because its box
@@ -261,7 +274,7 @@ export default function CommandBlock({ command, noOutput }: Props) {
               title={status === 'online' ? 'Run it on this computer' : 'Run is off here: it will copy the command'}
               className="flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_14px_rgba(35,122,63,0.25)] transition hover:bg-brand-dark"
             >
-              <PlayIcon /> Run
+              <PlayIcon /> {viaUsb ? 'Run on arm' : 'Run'}
             </button>
           )}
         </div>

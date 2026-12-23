@@ -74,10 +74,26 @@ export function publishFrom(raw: unknown) {
   publish({ positions: r.positions, limits: r.limits, margin: typeof r.margin === 'number' ? r.margin : 2 } as Omit<ArmState, 'at'>);
 }
 
+/** Set by the USB session while an arm is connected (avoids an import cycle). */
+let usbReader: (() => Promise<Omit<ArmState, 'at'>>) | null = null;
+export function setUsbReader(f: typeof usbReader) {
+  usbReader = f;
+}
+
 export type ReadStatus = 'idle' | 'waiting' | 'reading' | 'done' | 'error';
 
-/** Runs "so101-task positions" through the website's runner. */
+/** Reads where the arm is: over USB if it is connected, else with "so101-task positions" through the runner. */
 export function readArm(onStatus: (s: ReadStatus, msg?: string) => void) {
+  if (usbReader) {
+    onStatus('reading');
+    usbReader()
+      .then((st) => {
+        publish(st);
+        onStatus('done');
+      })
+      .catch((e) => onStatus('error', e instanceof Error ? e.message : String(e)));
+    return;
+  }
   let text = '';
   const dec = new TextDecoder();
   onStatus('waiting');

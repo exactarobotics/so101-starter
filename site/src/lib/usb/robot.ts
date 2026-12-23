@@ -124,6 +124,20 @@ export class WebArm {
     const [lo, hi] = this.limits(m);
     return Math.min(hi - MARGIN, Math.max(lo + MARGIN, v));
   }
+  /** A taught angle to store: inside the safe range and rounded to 0.1 towards the middle, so it always passes check(). */
+  keep(m: Motor, v: number) {
+    const [lo, hi] = this.limits(m);
+    const c = this.clamp(m, v);
+    let r = Math.round(c * 10) / 10;
+    if (r < lo + MARGIN) r = Math.ceil(c * 10) / 10;
+    if (r > hi - MARGIN) r = Math.floor(c * 10) / 10;
+    return r;
+  }
+  /** A stored angle to go to: one taught right at the end of a joint (up to 1° past the safe range) is moved just inside. */
+  reachable(m: Motor, v: number) {
+    const [lo, hi] = this.limits(m);
+    return v >= lo + MARGIN - 1 && v <= hi - MARGIN + 1 ? this.clamp(m, v) : v;
+  }
 
   // -- moving -----------------------------------------------------------------
   /** Smooth, speed-limited move of several motors. Stop (signal) holds the arm where it is. */

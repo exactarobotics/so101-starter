@@ -16,7 +16,8 @@ export default function PathsPanel() {
   }
   const outside = (m: Motor, v: number) => {
     const l = arm?.limits[m];
-    return !!l && (v < l[0] + MARGIN || v > l[1] - MARGIN);
+    // Up to 1° past the safe range is fine: the arm stops just inside it.
+    return !!l && (v < l[0] + MARGIN - 1 || v > l[1] - MARGIN + 1);
   };
   const names = Object.keys(paths).sort();
   return (

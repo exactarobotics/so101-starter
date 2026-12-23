@@ -462,7 +462,7 @@ def t_pose_save(arm, a):
     pos = arm.positions()
     arm.stiffen()
     poses = load_poses()
-    poses[a.name] = {m: round(v, 1) for m, v in pos.items()}
+    poses[a.name] = {m: keep(arm, m, v) for m, v in pos.items()}
     POSES_FILE.parent.mkdir(parents=True, exist_ok=True)
     POSES_FILE.write_text(json.dumps(poses, indent=1))
     say(table(pos))
@@ -478,7 +478,7 @@ def get_pose(name):
 
 
 def t_pose_go(arm, a):
-    target = get_pose(a.name)
+    target = near(arm, get_pose(a.name))
     say(f"Going to “{a.name}”")
     pos, secs = arm.move(target, a.speed)
     say(f"Arrived in {secs:.1f} s ✓")
@@ -507,7 +507,7 @@ def t_waypoints_teach(arm, a):
             input()
             pos = arm.positions()
             # Keep every waypoint just inside the limits, so the path can always be played.
-            points.append({m: round(clamp(arm, m, v), 1) for m, v in pos.items()})
+            points.append({m: keep(arm, m, v) for m, v in pos.items()})
             say(f"Waypoint {i} of {a.count} saved ✓  " + ", ".join(f"{m} {fmt(v, m)}" for m, v in pos.items()))
     finally:
         arm.stiffen()
@@ -529,7 +529,7 @@ def t_waypoints_run(arm, a):
     if not paths.get(a.name):
         have = ", ".join(sorted(paths)) or "none yet"
         raise Fail(f"There is no path called “{a.name}”. Saved paths: {have}. Teach it first (waypoints-teach).")
-    points = [{m: float(v) for m, v in p.items() if m in MOTORS} for p in paths[a.name]]
+    points = [near(arm, {m: float(v) for m, v in p.items() if m in MOTORS}) for p in paths[a.name]]
     for i, p in enumerate(points, 1):
         for m, v in p.items():
             try:
@@ -591,7 +591,7 @@ def t_square(arm, a):
 
 
 def t_pick_place(arm, a):
-    src, dst = get_pose(a.source), get_pose(a.target)
+    src, dst = near(arm, get_pose(a.source)), near(arm, get_pose(a.target))
     plan = [
         ("open the gripper", {"gripper": 70.0}),
         (f"go to “{a.source}”", {**{m: v for m, v in src.items() if m != "gripper"}}),
@@ -660,6 +660,28 @@ def t_copy_me(arm, a):
 def clamp(arm, m, v):
     lo, hi = arm.joints.limits(m)
     return min(hi - MARGIN, max(lo + MARGIN, v))
+
+
+def keep(arm, m, v):
+    """A taught angle to store: inside the safe range, rounded to 0.1 towards the middle."""
+    lo, hi = arm.joints.limits(m)
+    c = clamp(arm, m, v)
+    r = round(c, 1)
+    if r < lo + MARGIN:
+        r = math.ceil(c * 10) / 10
+    if r > hi - MARGIN:
+        r = math.floor(c * 10) / 10
+    return r
+
+
+def reachable(arm, m, v):
+    """A pose taught right at the end of a joint (up to 1° past the safe range) is moved just inside."""
+    lo, hi = arm.joints.limits(m)
+    return clamp(arm, m, v) if lo + MARGIN - 1 <= v <= hi - MARGIN + 1 else v
+
+
+def near(arm, pose):
+    return {m: reachable(arm, m, v) for m, v in pose.items()}
 
 
 def t_relax(arm, a):

@@ -34,6 +34,8 @@ const num = (s: string, lo: number, hi: number, what: string) => {
   if (!Number.isFinite(n) || n < lo || n > hi) throw new Fail(`${what} must be between ${lo} and ${hi}.`);
   return n;
 };
+/** A pose taught right at the end of a joint is moved just inside its safe range. */
+const near = (arm: WebArm, p: Pose): Pose => Object.fromEntries((Object.keys(p) as Motor[]).map((m) => [m, arm.reachable(m, p[m]!)]));
 const speedOf = (s: string): Speed => (s in SPEEDS ? (s as Speed) : 'slow');
 const turned = (start: number, angle: number, d: string) => (d === 'clockwise' ? start + angle : start - angle);
 const pad = (s: string, n: number) => s.padEnd(n);
@@ -190,13 +192,13 @@ const TASKS: Record<string, Task> = {
     await io.enter(`Save as ${name}`);
     const pos = await arm.positions();
     await arm.stiffen();
-    savePose(name, Object.fromEntries(MOTORS.map((m) => [m, Math.round(pos[m] * 10) / 10])));
+    savePose(name, Object.fromEntries(MOTORS.map((m) => [m, arm.keep(m, pos[m])])));
     io.say(table(pos));
     io.say(`Saved as “${name}” ✓  (motors are on again and holding)`);
   },
 
   'task-pose-go': async (arm, v, io) => {
-    const target = getPose(v.pose_name);
+    const target = near(arm, getPose(v.pose_name));
     io.say(`Going to “${v.pose_name}”`);
     const r = await arm.move(target, speedOf(v.speed), io.signal);
     io.say(`Arrived in ${r.seconds.toFixed(1)} s ✓`);
@@ -237,7 +239,7 @@ const TASKS: Record<string, Task> = {
   },
 
   'task-pick-place': async (arm, v, io) => {
-    const src = getPose(v.pick_pose), dst = getPose(v.place_pose);
+    const src = near(arm, getPose(v.pick_pose)), dst = near(arm, getPose(v.place_pose));
     const noGrip = (p: Partial<Record<Motor, number>>) => Object.fromEntries(Object.entries(p).filter(([m]) => m !== 'gripper'));
     const plan: [string, Partial<Record<Motor, number>>][] = [
       ['open the gripper', { gripper: 70 }],
@@ -270,7 +272,7 @@ const TASKS: Record<string, Task> = {
         await io.enter(`Save waypoint ${i} of ${count}`);
         const pos = await arm.positions();
         // Keep every waypoint just inside the limits, so the path can always be played.
-        points.push(Object.fromEntries(MOTORS.map((m) => [m, Math.round(arm.clamp(m, pos[m]) * 10) / 10])));
+        points.push(Object.fromEntries(MOTORS.map((m) => [m, arm.keep(m, pos[m])])));
         io.say(`Waypoint ${i} of ${count} saved ✓  ` + MOTORS.map((m) => `${MOTOR_INFO[m].name} ${fmt(pos[m], m)}`).join(', '));
       }
     } finally {
@@ -282,7 +284,7 @@ const TASKS: Record<string, Task> = {
 
   'task-waypoints-run': async (arm, v, io) => {
     const paths = loadPaths();
-    const points = paths[v.path_name];
+    const points = paths[v.path_name]?.map((p) => Object.fromEntries((Object.keys(p) as Motor[]).map((m) => [m, arm.reachable(m, p[m]!)])) as Pose);
     if (!points?.length) {
       const have = Object.keys(paths).sort().join(', ') || 'none yet';
       throw new Fail(`This arm has no path called “${v.path_name}”. Its paths: ${have}. Teach it first (step 1 on this page).`);

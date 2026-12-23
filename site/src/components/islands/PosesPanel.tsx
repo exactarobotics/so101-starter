@@ -17,7 +17,8 @@ export default function PosesPanel({ needed = [] }: { needed?: string[] }) {
   const names = Object.keys(poses).sort();
   const outside = (m: Motor, v: number) => {
     const l = arm?.limits[m];
-    return !!l && (v < l[0] + MARGIN || v > l[1] - MARGIN);
+    // Up to 1° past the safe range is fine: the arm stops just inside it.
+    return !!l && (v < l[0] + MARGIN - 1 || v > l[1] - MARGIN + 1);
   };
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white px-4.5 py-4">

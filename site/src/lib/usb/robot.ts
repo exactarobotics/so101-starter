@@ -97,6 +97,11 @@ export class WebArm {
     for (const m of motors) out[m] = this.toUnits(m, raw[m]);
     return out;
   }
+  /** Where one motor is right now, or null if it didn't answer quickly. */
+  async peek(m: Motor) {
+    const raw = await this.bus.peek(idOf(m), 'Present_Position');
+    return raw === null ? null : this.toUnits(m, raw);
+  }
   private writeRaw(raw: Partial<Record<Motor, number>>) {
     return this.bus.syncWrite('Goal_Position', new Map(Object.entries(raw).map(([m, v]) => [idOf(m as Motor), v!])));
   }

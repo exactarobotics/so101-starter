@@ -15,6 +15,7 @@ export interface Transport {
 export class BusError extends Error {}
 
 const TIMEOUT_MS = 120;
+const PEEK_MS = 40;
 
 export class Bus {
   private buf = new Uint8Array(0);
@@ -55,10 +56,10 @@ export class Bus {
     await this.t.write(p);
   }
 
-  private async request(id: number, p: Uint8Array) {
+  private async request(id: number, p: Uint8Array, wait = TIMEOUT_MS) {
     this.buf = new Uint8Array(0);
     await this.send(p);
-    const deadline = performance.now() + TIMEOUT_MS;
+    const deadline = performance.now() + wait;
     for (;;) {
       // Some USB adapters echo what was sent: skip our own packet.
       if (this.buf.length >= p.length && p.every((b, i) => this.buf[i] === b)) this.buf = this.buf.slice(p.length);
@@ -88,6 +89,14 @@ export class Bus {
         if (s && s.params.length >= REG[reg][1]) return decode(reg, s.params);
       }
       throw new BusError(`Motor ${id} did not answer.`);
+    });
+  }
+
+  /** One quick look at a register, for the live picture: a short wait and no retry, so it never holds up a move. */
+  peek(id: number, reg: RegName): Promise<number | null> {
+    return this.exclusive(async () => {
+      const s = await this.request(id, readPacket(id, reg), PEEK_MS);
+      return s && s.params.length >= REG[reg][1] ? decode(reg, s.params) : null;
     });
   }
 

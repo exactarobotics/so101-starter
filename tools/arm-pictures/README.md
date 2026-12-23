@@ -9,3 +9,10 @@ The model itself is not stored here.
 3. Edit the poses in `scenes.cjs` (joint angles in degrees).
 4. Run `node -e "require('./shoot.cjs')(require('./scenes.cjs'),'out')"`.
 5. Save each PNG as WebP in `site/src/assets/tasks/<task slug>.webp`.
+
+## Live 3D arm
+
+`site/src/assets/arms.glb` is the same model, made small for the live view on the task pages:
+
+1. Run `npm i @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer @xmldom/xmldom`.
+2. Run `node model.mjs arm ../../site/src/assets/arms.glb`.

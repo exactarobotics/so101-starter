@@ -70,7 +70,7 @@ export const TASKS: Task[] = [
     learn: ['What an angle is, and how big 15°, 90° and 180° look', 'Clockwise and anticlockwise, and why it matters', 'Why every joint has limits it must not pass'],
     cover: { label: 'Angles and directions', caption: 'The base motor turning 45°, 90° and 180° both ways, with its limits shown in red.' },
     builder: 'rotate',
-    steps: [{ title: 'Run your command', text: 'This command was written from your choices above. Change a choice and it updates. Press the pen to type the values yourself.', command: 'task-rotate' }],
+    steps: [{ title: 'Make it move', text: 'Your choices from above are listed here. Press <b>Run on arm</b> and watch the motor turn. Change a choice and run again.', command: 'task-rotate' }],
     tryThis: ['Turn the base 45° clockwise, then 45° anticlockwise. Where does it end up? Why?', 'Choose 180°. Why are <b>both</b> directions locked?', 'Pick motor 6, the gripper. Which direction opens the jaw?'],
     whatHappened:
       'Inside each servo a sensor counts <b>4096 steps</b> for one full turn, so 1° is about 11 steps. The command tells the motor a goal step, and the motor turns until its sensor reads that number, then holds still. That is why it can stop exactly where you asked.',
@@ -88,7 +88,7 @@ export const TASKS: Task[] = [
     learn: ['How two joints add up to one movement of the hand', 'Moving in sync: same start, or same finish', 'Planning a move before you run it'],
     cover: { label: 'Two motors, one movement', caption: 'The shoulder and elbow moving together, first starting together, then finishing together.' },
     builder: 'two',
-    steps: [{ title: 'Run your command', text: 'Written from your choices. Each motor is <code>name:angle:direction</code>.', command: 'task-move-two' }],
+    steps: [{ title: 'Make them move', text: 'Your choices for motor A and motor B are listed here. Press <b>Run on arm</b> and watch both motors.', command: 'task-move-two' }],
     tryThis: ['Run the same move with <b>Start together</b>. Which motor stops first? Why?', 'Turn the shoulder and the elbow the <b>same</b> way. Does the hand go higher or lower?', 'Find two angles that move the gripper almost straight forward.'],
     whatHappened:
       'All six motors share one cable. The tool sends both goals in <b>one message</b>, 50 times a second, so they really move at the same moment. For “finish together” it gives the shorter turn a lower speed: 30° in 2 s is 15°/s, 45° in 2 s is 22.5°/s.',
@@ -258,7 +258,7 @@ export const TASKS: Task[] = [
     steps: [
       {
         title: 'Save a pose',
-        text: 'Hold the arm before the motors switch off. Click inside the output box and press <b>Enter</b> when it asks.',
+        text: 'Give the pose a name and press <b>Run on arm</b>. Hold the arm, then press the buttons that appear: <b>Switch the motors off</b>, move the arm into the pose, and <b>Save</b>.',
         controls: [{ var: 'pose_name', label: 'Pose name', type: 'text', suggestions: ['pose1', 'pose2', 'pick', 'place'] }],
         command: 'task-pose-save',
       },
@@ -321,7 +321,7 @@ export const TASKS: Task[] = [
     steps: [
       {
         title: 'Teach the two poses',
-        text: 'Choose <b>pick</b>, run, and hold the gripper around the block. Then choose <b>place</b> and do it again where the block should go.',
+        text: 'Choose <b>pick</b>, press <b>Run on arm</b>, and put the open gripper around the block when the motors are off, then save. Then choose <b>place</b> and do the same where the block should go.',
         controls: [{ var: 'pose_name', label: 'Pose name', type: 'text', suggestions: ['pick', 'place'] }],
         command: 'task-pose-save',
       },
@@ -366,7 +366,7 @@ export const TASKS: Task[] = [
     steps: [
       {
         title: 'Choose the locked joint and start',
-        text: 'Connect both arms. The follower first glides to the leader’s pose, then copies it. Press <b>Stop</b> to finish.',
+        text: 'Connect both arms at the top of the page (follower and leader). The follower first glides to the leader’s pose, then copies it. Press <b>Stop</b> to finish.',
         settings: ['leader_port', 'leader_id'],
         controls: [{ var: 'lock_joint', label: 'Locked joint', type: 'motor' }],
         command: 'task-copy-me',

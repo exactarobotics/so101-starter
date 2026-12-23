@@ -8,6 +8,7 @@ import { fill, getCommand } from '../commands';
 import { Bus, BusError, serialTransport } from './bus';
 import { Fail, Stopped, WebArm } from './robot';
 import { runUsbTask, usbTasks } from './tasks';
+import { setPoseArm } from './poses';
 
 export type Role = 'follower' | 'leader';
 export type UsbStatus = 'off' | 'connecting' | 'ready' | 'error';
@@ -49,6 +50,7 @@ class UsbSession {
   private set(role: Role, patch: Partial<Slot>) {
     this.slots[role] = { ...this.slots[role], ...patch };
     const f = this.slots.follower.arm;
+    if (role === 'follower') setPoseArm(f ? f.calibrationId : null);
     if (role === 'follower') setUsbReader(f ? () => (this.running ? Promise.reject(new Error('A task is running.')) : f.state()) : null);
     this.changed();
   }
@@ -234,11 +236,13 @@ class UsbSession {
           write: out,
           signal: ctl.signal,
           leader: this.slots.leader.arm,
-          enter: () =>
+          enter: (label: string) =>
             new Promise<void>((res, rej) => {
               if (ctl.signal.aborted) return rej(new Stopped());
+              onEvent({ type: 'ask', label });
               enterWaiter = () => {
                 enterWaiter = null;
+                onEvent({ type: 'ask', label: null });
                 res();
               };
               ctl.signal.addEventListener('abort', () => rej(new Stopped()), { once: true });

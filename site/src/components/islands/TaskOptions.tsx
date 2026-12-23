@@ -5,14 +5,20 @@ import { isValid, variables } from '../../lib/commands';
 import { MOTORS, MOTOR_INFO } from '../../lib/arm';
 import { save, useSettings } from '../../lib/settings';
 import { Seg } from './task-ui';
+import { usePoses } from '../../lib/usb/poses';
+
+const POSE_VARS = new Set(['pose_name', 'pick_pose', 'place_pose']);
 
 export type Control =
   | { var: string; label?: string; type: 'choice'; options: { value: string; label: string }[] }
   | { var: string; label?: string; type: 'motor'; only?: string[] }
   | { var: string; label?: string; type: 'text'; suggestions?: string[] };
 
-function TextControl({ name, suggestions = [] }: { name: string; suggestions?: string[] }) {
+function TextControl({ name, suggestions: fixed = [] }: { name: string; suggestions?: string[] }) {
   const values = useSettings();
+  const poses = usePoses();
+  // Pose names: also offer the poses this arm has already learned.
+  const suggestions = POSE_VARS.has(name) && poses ? [...new Set([...fixed, ...Object.keys(poses).sort()])] : fixed;
   const [draft, setDraft] = useState(values[name]);
   useEffect(() => setDraft(values[name]), [values[name]]);
   const ok = isValid(name, draft);

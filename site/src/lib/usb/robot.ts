@@ -62,6 +62,11 @@ export class WebArm {
     return arm;
   }
 
+  /** Recognises this arm: the calibration stored in its motors. */
+  get calibrationId() {
+    return MOTORS.map((m) => this.ranges[m].join('-')).join('.');
+  }
+
   // -- joint maths: raw steps <-> degrees (or % for the gripper) -------------
   limits(m: Motor): [number, number] {
     const [lo, hi] = this.ranges[m];

@@ -12,13 +12,13 @@ const before = [
   { t: 'Chrome or Edge', d: 'Open this page in Chrome or Edge on the arm’s computer and press Connect below. Run then moves the arm, with nothing to install.' },
 ];
 ---
-<BaseLayout title="Simple tasks" active="tasks" description="15 short tasks for high school students that show how a robot arm works, each run with one command.">
+<BaseLayout title="Simple tasks" active="tasks" description="15 short tasks for high school students that show how a robot arm works. Connect the arm with USB and run them from the browser.">
   <section class="border-b border-line-2 bg-soft">
     <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-5 py-14 md:px-8">
       <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
         <span class="self-start rounded-full bg-mint-2 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">Step 6 · 15 tasks · for ages 14+</span>
         <h1 class="text-[36px] leading-[1.1] font-bold tracking-[-0.02em] md:text-[48px]">Simple tasks: learn how the arm works</h1>
-        <p class="text-lg leading-relaxed text-muted-2">Your arm is built and calibrated. Now make it move! Each task is <b>one command</b> you build by clicking choices, then run straight from this page. Start with one motor, finish with little robot programs.</p>
+        <p class="text-lg leading-relaxed text-muted-2">Your arm is built and calibrated. Now make it move! Connect the arm with USB, click your choices, and press <b>Run on arm</b>: it moves straight from this page, with nothing to install. Start with one motor, finish with little robot programs.</p>
         <div class="flex flex-wrap gap-3">
           <a href={`/tasks/${TASKS[0].slug}/`} class="rounded-full bg-brand px-6 py-3.5 font-semibold text-white no-underline hover:bg-brand-dark hover:text-white">Start with Task 1</a>
           <a href="#teachers" class="rounded-full border border-line bg-white px-6 py-3.5 font-semibold no-underline hover:border-brand">For teachers</a>
@@ -81,8 +81,8 @@ const before = [
         </ul>
       </div>
       <div class="rounded-2xl border border-line bg-white p-5">
-        <h2 class="font-display text-xl font-bold">Using Copy instead?</h2>
-        <p class="mt-3 text-[15px] leading-normal text-muted-2">If this website isn’t running on the arm’s computer, install the small task tool once in your LeRobot environment, then Copy a command and paste it in your terminal:</p>
+        <h2 class="font-display text-xl font-bold">Prefer the terminal?</h2>
+        <p class="mt-3 text-[15px] leading-normal text-muted-2">Every task also has its command (under “Prefer the terminal?”). Install the small task tool once in your LeRobot environment, then copy and paste:</p>
         <pre class="mt-3 overflow-x-auto rounded-xl border border-code-line bg-code px-4 py-3 font-mono text-[13.5px] text-brand-dark">conda activate lerobot
 pip install ./tasks</pre>
         <p class="mt-2 text-[14px] text-muted">Run this inside the <code>so101-starter</code> folder. Or <a href="/downloads/so101_task.py" download>download so101_task.py</a> and type <code>python so101_task.py</code> instead of <code>so101-task</code>.</p>

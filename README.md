@@ -60,7 +60,10 @@ from the page, including the published copy on GitHub Pages: no Python, conda or
   motors), plus a download of the LeRobot calibration file for the terminal tools.
 * Same safety as `so101_task.py`: limits with a 2° margin, smooth speed-limited moves, and
   **Stop motors** makes the arm hold still where it is.
-* Task 15 also connects the leader arm. Saved poses (task 10) live in the browser.
+* Each task step is a **Run on arm** card (your choices, Run, Stop, what the arm reports); the
+  terminal command is folded away under “Prefer the terminal?”. Task 15 also connects the leader arm.
+* Saved poses (tasks 10 and 13) are kept in the browser **per arm** (recognised by the calibration in
+  its motors), listed in a “saved poses” panel and checked before pick-and-place runs.
 * Code: `site/src/lib/usb/` (protocol, bus, arm, tasks, calibrate, session) and
   `site/src/components/islands/ConnectArm.tsx`, `CalibrateArm.tsx`.
 * Installing LeRobot and teleoperation still use the terminal.

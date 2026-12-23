@@ -29,6 +29,7 @@ export type RunEvent =
   | { type: 'started'; command: string }
   | { type: 'output'; bytes: Uint8Array }
   | { type: 'state'; state: unknown } // where the arm ended up (Simple tasks)
+  | { type: 'ask'; label: string | null } // a task waits for a button press (USB tasks); null = answered
   | { type: 'exit'; code: number }
   | { type: 'denied'; message: string }
   | { type: 'error'; message: string };

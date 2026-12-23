@@ -3,13 +3,14 @@
 // output box looks the same whichever way the task runs.
 import { MOTORS, fmt, unit, type Motor } from '../arm';
 import { Fail, NICE, SPEEDS, sleep, type Speed, type WebArm } from './robot';
+import { loadPoses, savePose } from './poses';
 
 export interface TaskIO {
   say(line?: string): void;
   /** Raw text, e.g. "\r" to redraw a line. */
   write(text: string): void;
-  /** Resolves when the person presses Enter in the output box. */
-  enter(): Promise<void>;
+  /** Shows a button with this label and resolves when it is pressed (or Enter in the output box). */
+  enter(label: string): Promise<void>;
   signal: AbortSignal;
   leader: WebArm | null;
 }
@@ -17,7 +18,6 @@ type V = Record<string, string>;
 type Task = (arm: WebArm, v: V, io: TaskIO) => Promise<void>;
 type Dir = 'clockwise' | 'anticlockwise';
 
-const POSES_KEY = 'so101.poses.v1';
 const AMOUNTS: Record<string, number> = { small: 10, medium: 20, large: 30 };
 const DANCES: Record<string, Partial<Record<Motor, number>>[]> = {
   robot: [{ shoulder_pan: 20 }, { shoulder_pan: -20 }, { wrist_flex: 25 }, { wrist_flex: -25 }, { elbow_flex: 15, wrist_flex: 15 }],
@@ -39,22 +39,13 @@ const turned = (start: number, angle: number, d: string) => (d === 'clockwise' ?
 const pad = (s: string, n: number) => s.padEnd(n);
 const table = (pos: Partial<Record<Motor, number>>) => (Object.keys(pos) as Motor[]).map((m) => `  ${pad(NICE(m), 22)} ${fmt(pos[m]!, m).padStart(9)}`).join('\n');
 
-function loadPoses(): Record<string, Record<string, number>> {
-  try {
-    return JSON.parse(localStorage.getItem(POSES_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
 function getPose(name: string) {
   const poses = loadPoses();
   if (!poses[name]) {
     const have = Object.keys(poses).sort().join(', ') || 'none yet';
-    throw new Fail(`There is no saved pose called “${name}”. Saved poses: ${have}. Save it first (task 10).`);
+    throw new Fail(`This arm has no saved pose called “${name}”. Its saved poses: ${have}. Teach it first (step 1 on this page, or task 10).`);
   }
-  const out: Partial<Record<Motor, number>> = {};
-  for (const m of MOTORS) if (typeof poses[name][m] === 'number') out[m] = poses[name][m];
-  return out;
+  return { ...poses[name] };
 }
 const home = () => Object.fromEntries(MOTORS.filter((m) => m !== 'gripper').map((m) => [m, 0])) as Partial<Record<Motor, number>>;
 
@@ -192,16 +183,14 @@ const TASKS: Record<string, Task> = {
 
   'task-pose-save': async (arm, v, io) => {
     const name = v.pose_name;
-    io.say('Hold the arm with one hand, then press Enter (click the output box first) to switch the motors off.');
-    await io.enter();
+    io.say('Hold the arm with one hand, then press “Switch the motors off”.');
+    await io.enter('Switch the motors off');
     await arm.relax();
-    io.say('Motors are off. Move the arm to the pose you want, then press Enter to save it.');
-    await io.enter();
+    io.say(`Motors are off. Move the arm to the pose you want, then press “Save as ${name}”.`);
+    await io.enter(`Save as ${name}`);
     const pos = await arm.positions();
     await arm.stiffen();
-    const poses = loadPoses();
-    poses[name] = Object.fromEntries(MOTORS.map((m) => [m, Math.round(pos[m] * 10) / 10]));
-    localStorage.setItem(POSES_KEY, JSON.stringify(poses));
+    savePose(name, Object.fromEntries(MOTORS.map((m) => [m, Math.round(pos[m] * 10) / 10])));
     io.say(table(pos));
     io.say(`Saved as “${name}” ✓  (motors are on again and holding)`);
   },

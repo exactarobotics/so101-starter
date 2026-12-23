@@ -2,13 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NextPrev from '../../components/NextPrev.astro';
 import TaskCover from '../../components/TaskCover.astro';
-import CommandBlock from '../../components/islands/CommandBlock';
+import TaskRun from '../../components/islands/TaskRun';
+import PosesPanel from '../../components/islands/PosesPanel';
 import StopMotors from '../../components/islands/StopMotors';
 import ConnectArm from '../../components/islands/ConnectArm';
 import RotateBuilder from '../../components/islands/RotateBuilder';
 import TwoMotorBuilder from '../../components/islands/TwoMotorBuilder';
 import TaskOptions from '../../components/islands/TaskOptions';
-import SetupSettings from '../../components/islands/SetupSettings';
 import { TASKS, LEVELS, type Task } from '../../data/tasks';
 
 export function getStaticPaths() {
@@ -47,6 +47,7 @@ const offset = task.builder === 'rotate' ? 4 : task.builder === 'two' ? 3 : 0;
   <div class="mx-auto flex max-w-[1200px] flex-col gap-8 px-5 pt-10 pb-6 md:px-8">
     <ConnectArm client:load leader={task.slug === 'copy-me'} />
     <StopMotors client:load />
+    {(task.slug === 'save-a-pose' || task.slug === 'pick-and-place') && <PosesPanel client:load needed={task.slug === 'pick-and-place' ? ['pick', 'place'] : []} />}
 
     {task.builder === 'rotate' && <RotateBuilder client:load />}
     {task.builder === 'two' && <TwoMotorBuilder client:load />}
@@ -57,9 +58,8 @@ const offset = task.builder === 'rotate' ? 4 : task.builder === 'two' ? 3 : 0;
         <div class="flex min-w-0 max-w-[860px] flex-[1_1_0] flex-col gap-3">
           <h2 class="pt-1.5 text-[24px] font-bold leading-tight">{s.title}</h2>
           <p class="text-[16px] leading-relaxed text-muted-2" set:html={s.text} />
-          {s.settings && <SetupSettings client:visible fields={s.settings} />}
           {s.controls && <TaskOptions client:visible controls={s.controls} />}
-          <CommandBlock client:visible command={s.command} />
+          <TaskRun client:visible command={s.command} title="Your choices" />
         </div>
       </section>
     ))}

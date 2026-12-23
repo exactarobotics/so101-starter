@@ -199,7 +199,8 @@
       ],
       "platforms": [
         "linux",
-        "darwin"
+        "darwin",
+        "windows"
       ],
       "conda": "none",
       "cwd": "~",
@@ -209,7 +210,20 @@
         "Do you accept the license terms? [yes|no]",
         ">>> yes",
         "Thank you for installing Miniforge3!"
-      ]
+      ],
+      "windows": {
+        "display": [
+          "curl.exe -L -o Miniforge3-Windows-x86_64.exe https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Windows-x86_64.exe",
+          "start /wait \"\" Miniforge3-Windows-x86_64.exe /InstallationType=JustMe /RegisterPython=0 /S /D=%UserProfile%\\miniforge3",
+          "dir %UserProfile%\\miniforge3\\condabin\\conda.bat"
+        ],
+        "example": [
+          "  % Total    % Received % Xferd  Average Speed   Time",
+          "100  151M  100  151M    0     0  9.8M      0  0:00:15  0:00:15 --:--:-- 10.2M",
+          " Directory of C:\\Users\\you\\miniforge3\\condabin",
+          "12/23/2026  09:41 AM             1,123 conda.bat"
+        ]
+      }
     },
     "create-env": {
       "title": "Create the LeRobot environment",

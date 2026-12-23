@@ -1,7 +1,7 @@
 # SO-101 Starter
 
 A beginner-friendly website that walks people through setting up the **LeRobot SO-101** robot arm:
-installation, finding the USB port, motor IDs, assembly and calibration, then **15 Simple tasks**
+installation, finding the USB port, motor IDs, assembly and calibration, then **16 Simple tasks**
 for high school students (rotate a motor, move two at once, wave, draw a square, pick and place…).
 It is styled white with light green and has an animated video for every setup step. A switch at the top
 of every page shows the commands for **Ubuntu** or **Windows** (they differ: ports, installers, line endings).
@@ -22,7 +22,7 @@ so101-starter/
 │   ├── src/components/    Header, Step, StepVideo, VideoPlayer, Callout, TaskCover…
 │   │   └── islands/       Browser parts: CommandBlock, HelperStatus, SetupSettings,
 │   │                      RotateBuilder, TwoMotorBuilder, TaskOptions, StopMotors
-│   ├── src/data/tasks.ts  ★ Text, choices and commands of the 15 Simple tasks
+│   ├── src/data/tasks.ts  ★ Text, choices and commands of the 16 Simple tasks
 │   ├── src/lib/           bridge.ts (talks to the runner), settings.ts, commands.ts, arm.ts
 │   └── public/            videos/ (35 MP4s), posters/, downloads/so101_task.py
 ├── tasks/                 so101_task.py: the small Python tool behind every Simple task
@@ -62,6 +62,9 @@ from the page, including the published copy on GitHub Pages: no Python, conda or
   **Stop motors** makes the arm hold still where it is.
 * Each task step is a **Run on arm** card (your choices, Run, Stop, what the arm reports); the
   terminal command is folded away under “Prefer the terminal?”. Task 15 also connects the leader arm.
+* Task 16 (waypoints): choose how many, teach each point by hand with buttons, then play the path
+  (repeat, pause, speed); every waypoint is checked against the limits first. Terminal:
+  `so101-task waypoints-teach` / `waypoints-run`.
 * Saved poses (tasks 10 and 13) are kept in the browser **per arm** (recognised by the calibration in
   its motors), listed in a “saved poses” panel and checked before pick-and-place runs.
 * Code: `site/src/lib/usb/` (protocol, bus, arm, tasks, calibrate, session) and
@@ -88,7 +91,7 @@ are refused. A copy of the site hosted on the internet has no runner, so there R
 
 ## Simple tasks (step 6)
 
-`/tasks/` lists 15 tasks in three levels. Each task page builds **one command** from clicks, for example
+`/tasks/` lists 16 tasks in three levels. Each task page builds **one command** from clicks, for example
 
 ```
 so101-task rotate --port=COM3 --id=follower_arm --motor=shoulder_pan --angle=45 --direction=clockwise --speed=slow

@@ -1,11 +1,11 @@
-// Generic choices for tasks 3–15. Each control writes a saved value that the
+// Generic choices for tasks 3–16. Each control writes a saved value that the
 // command box under it uses, the same way the pen does.
 import { useEffect, useState } from 'react';
 import { isValid, variables } from '../../lib/commands';
 import { MOTORS, MOTOR_INFO } from '../../lib/arm';
 import { save, useSettings } from '../../lib/settings';
 import { Seg } from './task-ui';
-import { usePoses } from '../../lib/usb/poses';
+import { usePaths, usePoses } from '../../lib/usb/poses';
 
 const POSE_VARS = new Set(['pose_name', 'pick_pose', 'place_pose']);
 
@@ -17,8 +17,10 @@ export type Control =
 function TextControl({ name, suggestions: fixed = [] }: { name: string; suggestions?: string[] }) {
   const values = useSettings();
   const poses = usePoses();
+  const paths = usePaths();
   // Pose names: also offer the poses this arm has already learned.
-  const suggestions = POSE_VARS.has(name) && poses ? [...new Set([...fixed, ...Object.keys(poses).sort()])] : fixed;
+  const learned = POSE_VARS.has(name) ? poses : name === 'path_name' ? paths : null;
+  const suggestions = learned ? [...new Set([...fixed, ...Object.keys(learned).sort()])] : fixed;
   const [draft, setDraft] = useState(values[name]);
   useEffect(() => setDraft(values[name]), [values[name]]);
   const ok = isValid(name, draft);

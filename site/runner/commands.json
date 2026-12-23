@@ -123,6 +123,24 @@
       "pattern": "^(100|[1-9]?[0-9])$",
       "help": "0 (closed) to 100 (fully open)."
     },
+    "waypoint_count": {
+      "label": "How many waypoints",
+      "default": "4",
+      "pattern": "^([2-9]|10)$",
+      "help": "2 to 10."
+    },
+    "path_name": {
+      "label": "Path name",
+      "default": "path1",
+      "pattern": "^[a-z][a-z0-9_-]{0,23}$",
+      "help": "Small letters, digits, - or _; starts with a letter."
+    },
+    "pause": {
+      "label": "Pause at each waypoint",
+      "default": "0.5",
+      "pattern": "^(0|0\\.5|1|2)$",
+      "help": "0, 0.5, 1 or 2 seconds."
+    },
     "times": {
       "label": "Times",
       "default": "3",
@@ -843,6 +861,48 @@
         "  corner 1",
         "  …",
         "Square done ✓"
+      ]
+    },
+    "task-waypoints-teach": {
+      "title": "Task 16 · Teach the waypoints",
+      "display": [
+        "so101-task waypoints-teach \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --name={path_name} \\",
+        "    --count={waypoint_count}"
+      ],
+      "run": "@SO101_TASK@ waypoints-teach --port={follower_port} --id={follower_id} --name={path_name} --count={waypoint_count}",
+      "platforms": ["linux", "darwin", "windows"],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Teaching “path1”: 4 waypoints",
+        "Waypoint 1 of 4 saved ✓",
+        "  …",
+        "Saved “path1” with 4 waypoints ✓"
+      ]
+    },
+    "task-waypoints-run": {
+      "title": "Task 16 · Play the waypoints",
+      "display": [
+        "so101-task waypoints-run \\",
+        "    --port={follower_port} \\",
+        "    --id={follower_id} \\",
+        "    --name={path_name} \\",
+        "    --times={times} \\",
+        "    --pause={pause} \\",
+        "    --speed={speed}"
+      ],
+      "run": "@SO101_TASK@ waypoints-run --port={follower_port} --id={follower_id} --name={path_name} --times={times} --pause={pause} --speed={speed}",
+      "platforms": ["linux", "darwin", "windows"],
+      "conda": "lerobot",
+      "cwd": "~",
+      "example": [
+        "Path “path1”: 4 waypoints, 1 time, slow",
+        "  → waypoint 1 of 4",
+        "  …",
+        "Path finished ✓"
       ]
     },
     "task-pick-place": {

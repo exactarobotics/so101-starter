@@ -9,7 +9,7 @@ import { MOTOR_INFO, publishFrom, type Motor } from '../../lib/arm';
 import { bridge, useHelper, type RunEvent } from '../../lib/bridge';
 import { getCommand, isValid, variables, varsOf } from '../../lib/commands';
 import { load, useSettings } from '../../lib/settings';
-import { usePoses } from '../../lib/usb/poses';
+import { usePaths, usePoses } from '../../lib/usb/poses';
 import { usb, useUsb } from '../../lib/usb/session';
 import CommandBlock from './CommandBlock';
 import { PlayIcon, StopIcon } from './icons';
@@ -33,6 +33,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
   const u = useUsb();
   const helper = useHelper();
   const poses = usePoses();
+  const paths = usePaths();
   const [phase, setPhase] = useState<Phase>('idle');
   const [ask, setAsk] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
@@ -53,6 +54,7 @@ export default function TaskRun({ command, title }: { command: string; title: st
   else if (u.running && !running) blocked = 'Another task is running. Stop it first.';
   else if (bad.length) blocked = `Fix the ${variables[bad[0]].label.toLowerCase()} above first.`;
   else if (missing.length) blocked = `This arm has no pose called “${missing.join('” or “')}” yet. Teach it in step 1 above.`;
+  else if (command === 'task-waypoints-run' && paths && !paths[values.path_name]?.length) blocked = `This arm has no path called “${values.path_name}” yet. Teach its waypoints in step 1 above.`;
 
   useEffect(() => () => term.current?.dispose(), []);
   useEffect(() => {

@@ -44,6 +44,7 @@ RESOLUTION = 4095  # STS3215: 4096 steps per turn
 MARGIN = 2.0       # stay this far inside the calibrated limits
 HZ = 50            # goal updates per second while moving
 POSES_FILE = Path.home() / ".so101-starter" / "poses.json"
+PATHS_FILE = Path.home() / ".so101-starter" / "paths.json"
 
 
 class Fail(Exception):
@@ -491,6 +492,63 @@ def t_pose_list(arm, a):
         say(f"{name}: " + ", ".join(f"{m}={fmt(v, m)}" for m, v in p.items()))
 
 
+
+def t_waypoints_teach(arm, a):
+    if not 2 <= a.count <= 10:
+        raise Fail("Waypoints must be between 2 and 10.")
+    say(f"Teaching “{a.name}”: {a.count} waypoints")
+    say("Hold the arm with one hand, then press Enter to switch the motors off.")
+    input()
+    arm.relax()
+    points = []
+    try:
+        for i in range(1, a.count + 1):
+            say(f"Move the arm to waypoint {i}, then press Enter to save it.")
+            input()
+            pos = arm.positions()
+            # Keep every waypoint just inside the limits, so the path can always be played.
+            points.append({m: round(clamp(arm, m, v), 1) for m, v in pos.items()})
+            say(f"Waypoint {i} of {a.count} saved ✓  " + ", ".join(f"{m} {fmt(v, m)}" for m, v in pos.items()))
+    finally:
+        arm.stiffen()
+    try:
+        paths = json.loads(PATHS_FILE.read_text())
+    except (OSError, ValueError):
+        paths = {}
+    paths[a.name] = points
+    PATHS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PATHS_FILE.write_text(json.dumps(paths, indent=1))
+    say(f"Saved “{a.name}” with {a.count} waypoints ✓  (motors are on again and holding)")
+
+
+def t_waypoints_run(arm, a):
+    try:
+        paths = json.loads(PATHS_FILE.read_text())
+    except (OSError, ValueError):
+        paths = {}
+    if not paths.get(a.name):
+        have = ", ".join(sorted(paths)) or "none yet"
+        raise Fail(f"There is no path called “{a.name}”. Saved paths: {have}. Teach it first (waypoints-teach).")
+    points = [{m: float(v) for m, v in p.items() if m in MOTORS} for p in paths[a.name]]
+    for i, p in enumerate(points, 1):
+        for m, v in p.items():
+            try:
+                arm.check(m, v)
+            except Fail as e:
+                raise Fail(f"Waypoint {i}: {str(e).split(' Choose')[0]} Teach the path again.") from None
+    say(f"Path “{a.name}”: {len(points)} waypoints, {a.times} time{'s' if a.times > 1 else ''}, {a.speed}. All waypoints are inside the limits ✓")
+    t0 = time.monotonic()
+    for r in range(1, a.times + 1):
+        if a.times > 1:
+            say(f"Round {r} of {a.times}")
+        for i, p in enumerate(points, 1):
+            say(f"  → waypoint {i} of {len(points)}")
+            arm.move(p, a.speed, quiet=True)
+            if a.pause > 0:
+                time.sleep(a.pause)
+    say(f"Path finished in {time.monotonic() - t0:.1f} s ✓")
+
+
 DANCES = {
     "robot": [{"shoulder_pan": 20}, {"shoulder_pan": -20}, {"wrist_flex": 25}, {"wrist_flex": -25}, {"elbow_flex": 15, "wrist_flex": 15}],
     "wave": [{"wrist_roll": 40}, {"wrist_roll": -40}, {"wrist_roll": 40, "wrist_flex": 15}, {"wrist_roll": -40, "wrist_flex": -15}, {"wrist_roll": 0}],
@@ -685,6 +743,14 @@ def build_parser():
     s.add_argument("--leader-port", required=True)
     s.add_argument("--leader-id", default="my_awesome_leader_arm")
     s.add_argument("--lock", default="wrist_roll", **motor)
+    s = add("waypoints-teach", t_waypoints_teach, "task 16: teach a path of waypoints by hand")
+    s.add_argument("--name", default="path1")
+    s.add_argument("--count", type=int, default=4, help="2 to 10")
+    s = add("waypoints-run", t_waypoints_run, "task 16: play a taught path")
+    s.add_argument("--name", default="path1")
+    s.add_argument("--times", type=int, default=1)
+    s.add_argument("--pause", type=float, default=0.5, help="seconds at each waypoint")
+    s.add_argument("--speed", **speed)
     add("relax", t_relax, "switch every motor off")
     return p
 

@@ -1,4 +1,4 @@
-// The 15 Simple tasks. Each task page is built from one entry here
+// The 16 Simple tasks. Each task page is built from one entry here
 // (src/pages/tasks/[slug].astro). Commands come from runner/commands.json.
 import type { Control } from '../components/islands/TaskOptions';
 
@@ -374,5 +374,42 @@ export const TASKS: Task[] = [
     ],
     tryThis: ['Lock the wrist twist. Can you still pick up a block?', 'Which locked joint makes the robot most useless?', 'Lock the gripper. What can the arm still do?'],
     whatHappened: 'Fifty times a second the tool reads the leader’s angles, turns them into the follower’s angles (each arm has its own calibration), skips the locked joint, keeps everything inside the limits, and sends the goals.',
+  },
+  {
+    n: 16,
+    slug: 'waypoints',
+    level: 3,
+    title: 'Follow a path of waypoints',
+    short: 'Teach the arm a path point by point, then let it play the path.',
+    motors: '6 motors',
+    minutes: 15,
+    learnShort: 'waypoints',
+    intro: 'Robots in factories follow <b>waypoints</b>: a list of poses visited in order. You choose how many, show the arm each one by hand, and the arm plays the whole path back, as often as you like.',
+    learn: ['What a waypoint and a path are', 'Teaching a robot by demonstration', 'Why the path is checked before the arm moves'],
+    cover: { label: 'Waypoints', caption: 'The arm visiting each taught point in order.' },
+    steps: [
+      {
+        title: 'Teach the waypoints',
+        text: 'Choose how many waypoints and press <b>Run on arm</b>. Hold the arm and press <b>Switch the motors off</b>. Move the arm to the first point and press <b>Save waypoint 1</b>, then the next point, and so on.',
+        controls: [
+          { var: 'waypoint_count', label: 'How many waypoints', type: 'choice', options: ['2', '3', '4', '5', '6', '8', '10'].map((v) => ({ value: v, label: v })) },
+          { var: 'path_name', label: 'Path name', type: 'text', suggestions: ['path1', 'path2'] },
+        ],
+        command: 'task-waypoints-teach',
+      },
+      {
+        title: 'Play the path',
+        text: 'Clear the space around the arm. It first checks every waypoint against its limits, then glides from point to point.',
+        controls: [
+          { var: 'path_name', label: 'Path name', type: 'text', suggestions: ['path1'] },
+          times,
+          { var: 'pause', label: 'Pause at each waypoint', type: 'choice', options: [{ value: '0', label: 'none' }, { value: '0.5', label: '0.5 s' }, { value: '1', label: '1 s' }, { value: '2', label: '2 s' }] },
+          speed,
+        ],
+        command: 'task-waypoints-run',
+      },
+    ],
+    tryThis: ['Teach 4 waypoints that make a box shape. Does the gripper follow straight lines between them?', 'Play the same path slow and fast. What changes, and what stays the same?', 'Add a waypoint high above the table between two low ones. Why do real robots do that?'],
+    whatHappened: 'While the motors were off, each button press read all six angles and stored them as one waypoint. Playing the path, the tool first checks every waypoint against the calibrated limits, then moves all joints together from one waypoint to the next, finishing at the same moment, and pauses before the next one.',
   },
 ];

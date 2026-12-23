@@ -1,9 +1,9 @@
 // The Simple tasks, run in the browser over USB. Each one is a port of the
 // matching sub-command in tasks/so101_task.py, with the same messages, so the
 // output box looks the same whichever way the task runs.
-import { MOTORS, fmt, unit, type Motor } from '../arm';
+import { MOTORS, MOTOR_INFO, fmt, unit, type Motor } from '../arm';
 import { Fail, NICE, SPEEDS, sleep, type Speed, type WebArm } from './robot';
-import { loadPoses, savePose } from './poses';
+import { loadPaths, loadPoses, savePath, savePose, type Pose } from './poses';
 
 export interface TaskIO {
   say(line?: string): void;
@@ -254,6 +254,60 @@ const TASKS: Record<string, Task> = {
       await arm.move(t, speedOf(v.speed), io.signal);
     }
     io.say('Block moved ✓');
+  },
+
+  'task-waypoints-teach': async (arm, v, io) => {
+    const name = v.path_name;
+    const count = num(v.waypoint_count, 2, 10, 'Waypoints');
+    io.say(`Teaching “${name}”: ${count} waypoints`);
+    io.say('Hold the arm with one hand, then press “Switch the motors off”.');
+    await io.enter('Switch the motors off');
+    await arm.relax();
+    const points: Pose[] = [];
+    try {
+      for (let i = 1; i <= count; i++) {
+        io.say(`Move the arm to waypoint ${i}, then press “Save waypoint ${i}”.`);
+        await io.enter(`Save waypoint ${i} of ${count}`);
+        const pos = await arm.positions();
+        // Keep every waypoint just inside the limits, so the path can always be played.
+        points.push(Object.fromEntries(MOTORS.map((m) => [m, Math.round(arm.clamp(m, pos[m]) * 10) / 10])));
+        io.say(`Waypoint ${i} of ${count} saved ✓  ` + MOTORS.map((m) => `${MOTOR_INFO[m].name} ${fmt(pos[m], m)}`).join(', '));
+      }
+    } finally {
+      await arm.stiffen().catch(() => {});
+    }
+    savePath(name, points);
+    io.say(`Saved “${name}” with ${count} waypoints ✓  (motors are on again and holding)`);
+  },
+
+  'task-waypoints-run': async (arm, v, io) => {
+    const paths = loadPaths();
+    const points = paths[v.path_name];
+    if (!points?.length) {
+      const have = Object.keys(paths).sort().join(', ') || 'none yet';
+      throw new Fail(`This arm has no path called “${v.path_name}”. Its paths: ${have}. Teach it first (step 1 on this page).`);
+    }
+    const times = num(v.times, 1, 5, 'Times');
+    const pause = Number(v.pause) || 0;
+    for (const [i, p] of points.entries())
+      for (const m of Object.keys(p) as Motor[]) {
+        try {
+          arm.check(m, p[m]!);
+        } catch (e) {
+          throw new Fail(`Waypoint ${i + 1}: ${(e as Error).message.replace(/ Choose .*$/, '')} Teach the path again (step 1).`);
+        }
+      }
+    io.say(`Path “${v.path_name}”: ${points.length} waypoints, ${times} time${times > 1 ? 's' : ''}, ${v.speed}. All waypoints are inside the limits ✓`);
+    const t0 = performance.now();
+    for (let r = 1; r <= times; r++) {
+      if (times > 1) io.say(`Round ${r} of ${times}`);
+      for (const [i, p] of points.entries()) {
+        io.say(`  → waypoint ${i + 1} of ${points.length}`);
+        await arm.move(p, speedOf(v.speed), io.signal);
+        if (pause > 0) await sleep(pause * 1000, io.signal);
+      }
+    }
+    io.say(`Path finished in ${((performance.now() - t0) / 1000).toFixed(1)} s ✓`);
   },
 
   'task-load': async (arm, v, io) => {

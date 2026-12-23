@@ -72,3 +72,57 @@ export function usePoses(): Record<string, Pose> | null {
   }, []);
   return v;
 }
+
+// -- Paths (task 16): a named list of waypoints, kept per arm like poses ------
+const PATH_KEY = (arm: string) => `so101.paths.v1:${arm}`;
+
+export function loadPaths(): Record<string, Pose[]> {
+  if (!current) return {};
+  try {
+    const all = JSON.parse(localStorage.getItem(PATH_KEY(current)) || '{}') as Record<string, unknown>;
+    const out: Record<string, Pose[]> = {};
+    for (const [name, list] of Object.entries(all)) {
+      if (!Array.isArray(list)) continue;
+      out[name] = list.map((p) => {
+        const pose: Pose = {};
+        for (const m of MOTORS) if (typeof p?.[m] === 'number') pose[m] = p[m];
+        return pose;
+      });
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function storePaths(paths: Record<string, Pose[]>) {
+  if (!current) return;
+  localStorage.setItem(PATH_KEY(current), JSON.stringify(paths));
+  window.dispatchEvent(new CustomEvent(EVENT));
+}
+
+export function savePath(name: string, waypoints: Pose[]) {
+  storePaths({ ...loadPaths(), [name]: waypoints });
+}
+
+export function deletePath(name: string) {
+  const p = loadPaths();
+  delete p[name];
+  storePaths(p);
+}
+
+/** The connected arm's paths; null while no arm is connected. */
+export function usePaths(): Record<string, Pose[]> | null {
+  const [v, set] = useState<Record<string, Pose[]> | null>(null);
+  useEffect(() => {
+    const on = () => set(current ? loadPaths() : null);
+    on();
+    window.addEventListener(EVENT, on);
+    window.addEventListener('storage', on);
+    return () => {
+      window.removeEventListener(EVENT, on);
+      window.removeEventListener('storage', on);
+    };
+  }, []);
+  return v;
+}

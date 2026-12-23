@@ -1,4 +1,5 @@
 import { useHelper } from '../../lib/bridge';
+import { href } from '../../data/site';
 
 /** Small pill in the header: is the Run button connected to this computer? */
 export default function HelperStatus() {
@@ -6,7 +7,7 @@ export default function HelperStatus() {
   const online = status === 'online';
   return (
     <a
-      href="/run/"
+      href={href('/run/')}
       title={online ? `Run buttons work: commands run on this computer (${info?.os})` : 'How to make the Run buttons work'}
       className="flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-muted-2 no-underline hover:border-brand hover:text-brand-dark"
     >

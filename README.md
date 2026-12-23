@@ -48,6 +48,14 @@ three commands in a Command Prompt opened in the `site` folder.
 * `npm start` builds the site and serves it with the Run buttons. Use it in class.
 * `npm run dev` does the same with live reload while you edit the pages.
 
+## Read it online (GitHub Pages)
+
+Every push to `main` publishes the guide to **https://exactarobotics.github.io/so101-starter/**
+(`.github/workflows/pages.yml`). One-time setup: make the repository public (or use a paid GitHub plan),
+then **Settings → Pages → Source: GitHub Actions**. The online copy is for reading and copying commands;
+its Run buttons copy instead of running. To run commands on the arm, start the site on the arm's
+computer with `npm start`.
+
 ## How the Run button works (one paragraph)
 
 The page never sends command text. It sends `{command: "teleoperate", vars: {follower_port: "COM3", …}}`

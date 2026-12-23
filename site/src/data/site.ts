@@ -12,7 +12,10 @@ export type NavKey = (typeof nav)[number]['key'] | 'run';
 
 export const OFFICIAL_DOCS = 'https://huggingface.co/docs/lerobot/en/so101';
 
-const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || '').replace(/\/$/, '');
+const mediaBase = (import.meta.env.PUBLIC_MEDIA_BASE || import.meta.env.BASE_URL || '').replace(/\/$/, '');
+
+/** A link inside this site, also when it is hosted in a sub-folder (GitHub Pages). */
+export const href = (path: string) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + path.replace(/^\//, '');
 
 /** "02-find-usb-port/01-connect-the-board" → video + poster URLs. */
 export function media(name: string) {

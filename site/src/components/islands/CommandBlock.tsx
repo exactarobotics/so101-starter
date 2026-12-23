@@ -7,6 +7,7 @@ import { load, reset, save, useSettings } from '../../lib/settings';
 import { bridge, useHelper } from '../../lib/bridge';
 import { publishFrom } from '../../lib/arm';
 import { CheckIcon, CopyIcon, PenIcon, PlayIcon, StopIcon } from './icons';
+import { href } from '../../data/site';
 
 type Phase = 'example' | 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
 
@@ -126,7 +127,7 @@ export default function CommandBlock({ command, noOutput }: Props) {
       await copyText(copyable);
       setNotice(
         <>
-          Run works when this website is started on the computer the arm is plugged into (<a href="/run/">how</a>). It isn't
+          Run works when this website is started on the computer the arm is plugged into (<a href={href('/run/')}>how</a>). It isn't
           right now, so we <strong>copied the command</strong> for you instead: paste it into your Terminal and press Enter.
         </>,
       );

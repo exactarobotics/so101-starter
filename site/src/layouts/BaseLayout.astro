@@ -14,7 +14,7 @@ const { title, description = 'A beginner-friendly guide to setting up the LeRobo
     <title>{title} · SO-101 Starter</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#237A3F" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}favicon.svg`} type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <script is:inline>
       try {
